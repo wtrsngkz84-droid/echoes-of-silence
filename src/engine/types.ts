@@ -134,12 +134,26 @@ export interface ReasoningClue {
   requires?: Condition;
 }
 
+/** 线索串联：指认前先选出两条互相作证的线索（按文本匹配，顺序不限） */
+export interface ReasoningLink {
+  /** 两条线索的完整文本，必须与 clues / conditionalClues 中逐字一致 */
+  pair: [string, string];
+  /** 面板上的一行引导 */
+  prompt: string;
+  /** 串对后显示的推断句 */
+  successLine: string;
+  /** 选错组合时的提示 */
+  wrongFeedback: string;
+}
+
 /** 推理指认（C2-006 / GAMEPLAY_DESIGN §4.3） */
 export interface ReasoningContent {
   prompt: string;
   clues: string[];
   /** 条件线索：不满足 requires 时不渲染 */
   conditionalClues?: ReasoningClue[];
+  /** 线索串联（可选；缺省时保持纯展示 + 直接指认的旧行为） */
+  link?: ReasoningLink;
   candidates: ReasoningCandidate[];
   wrongFeedback: string;
   /** 指认正确时写入的状态（错误/放弃不写） */

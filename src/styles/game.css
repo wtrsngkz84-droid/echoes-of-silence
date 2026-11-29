@@ -1069,6 +1069,45 @@
   color: var(--ink-dim);
 }
 
+.reasoning-panel__clues--linked {
+  padding-left: 0;
+  list-style: none;
+}
+
+.reasoning-panel__link-prompt {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.reasoning-panel__clue {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  line-height: 1.6;
+  color: var(--ink-dim);
+  text-align: left;
+  background: #1a1a2e;
+  border: 2px solid var(--panel-edge);
+  cursor: pointer;
+}
+
+.reasoning-panel__clue.is-picked {
+  color: var(--ink);
+  background: #2a2440;
+  border-color: var(--accent);
+  box-shadow: 0 2px 0 var(--accent-deep);
+}
+
+.reasoning-panel__success {
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a8d89a;
+  background: rgba(168, 216, 154, 0.08);
+  border-left: 3px solid #a8d89a;
+}
+
 .reasoning-panel__candidates {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1083,6 +1122,12 @@
   border: 2px solid var(--panel-edge);
   box-shadow: 0 3px 0 var(--panel-edge);
   text-align: left;
+}
+
+.reasoning-panel__candidate:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 .reasoning-panel__feedback {
@@ -1670,6 +1715,11 @@
   .typing-delete {
     bottom: 6%;
     width: 92%;
+  }
+
+  .reasoning-panel__clues {
+    max-height: 34vh;
+    overflow-y: auto;
   }
 
   /* 选项压缩：极小视口下 4 个双行选项也要放得下（如 CP1 的 4 选项） */

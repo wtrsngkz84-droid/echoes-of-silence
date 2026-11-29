@@ -243,6 +243,25 @@ describe('剧情数据完整性', () => {
     );
   });
 
+  it('推理串联的 pair 文本逐字存在于线索列表中（防错字）', () => {
+    let linkedNodes = 0;
+    for (const node of STORY_INDEX.nodes.values()) {
+      const link = node.reasoning?.link;
+      if (!link) continue;
+      linkedNodes += 1;
+      const allClues = [
+        ...(node.reasoning?.clues ?? []),
+        ...(node.reasoning?.conditionalClues ?? []).map((clue) => clue.text),
+      ];
+      for (const pairText of link.pair) {
+        expect(allClues, `${node.id} / ${pairText}`).toContain(pairText);
+      }
+    }
+    expect(linkedNodes).toBeGreaterThan(0);
+    expect(STORY_INDEX.nodes.get('C2-066')?.reasoning?.link).toBeDefined();
+    expect(STORY_INDEX.nodes.get('C3-054')?.reasoning?.link).toBeDefined();
+  });
+
   it('神态差分按 ASSET_LIST §9 挂到目标节点', () => {
     const expected: Record<string, string> = {
       'C1-005': 'hurt',

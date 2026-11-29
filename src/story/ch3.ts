@@ -618,6 +618,16 @@ export const CH3_NODES: StoryNode[] = [
           requires: { clues: ['EV-08'] },
         },
       ],
+      link: {
+        pair: [
+          '用语重合：帖里的「抱着老师大腿」与 11/27 群里晓芸的原话一字不差（你当晚亲眼所见）。',
+          '投稿时序：「截图为证」的图只在班群传过一轮（11/27 夜）——发帖的人，是当晚就在群里的人。',
+        ],
+        prompt: '先选出两条能互相作证的线索。',
+        successLine:
+          '话是她的。可「截图为证」的那张图，只在 11/27 那晚的群里传过——发帖的人，那晚就在群里。',
+        wrongFeedback: '这两条并不到一起。再看看别的。',
+      },
       candidates: [
         { id: 'zheng', text: '郑晓芸', correct: true },
         { id: 'anon', text: '匿名同学' },

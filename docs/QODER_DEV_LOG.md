@@ -3,6 +3,35 @@
 > 本文件记录真实工作状态，供两位成员的 Qoder 在新会话恢复上下文。  
 > 记录“已经做了什么、验证了什么、还差什么”；计划不等于完成，未运行不等于通过。
 
+## 2026-11-29 — 线索串联：指认前先串两条线索（v0.11.7）（开发负责人）
+
+- 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
+- 起始分支与基线提交：main @ `f1a6804`（选择回响 + 结局回声，107/107）。
+- 任务目标与关联需求：把推理面板从「线索展示 + 直接指认」改为「先选两条线索串联，串对解锁候选」；错误不惩罚、可重试；点位为 C2-066（ch2）与 C3-054（ch3）；C2-006 为表情包聊天节点，未动。
+- 变更文件及原因：
+  - `src/engine/types.ts`：`ReasoningContent` 新增可选 `link`（`pair`/`prompt`/`successLine`/`wrongFeedback`）。
+  - `src/components/dialogue/reasoningState.ts`：`ReasoningState` 增加 `picked`/`linked`；新增 `toggleReasoningClue`（文本匹配、顺序无关；错组合提示并清空、不计 `wrongPicks`；满 2 条替换最早；`solved`/`linked` 冻结）；`pickReasoningCandidate` 在 `link && !linked` 时直接返回原状态。
+  - `src/components/dialogue/ReasoningPanel.tsx`：线索项改为 button（`aria-pressed`、`is-picked` 高亮），显示 `link.prompt` 与 `successLine`，串联前候选 `disabled` 弱化。
+  - `src/styles/game.css`：新增串联样式、候选 disabled 样式；≤560px 线索列表 `max-height:34vh` + `overflow-y:auto`。
+  - `src/story/ch2.ts` C2-066、`src/story/ch3.ts` C3-054：写入定稿 `link` 文案（C3-054 的 EV-08 条件线索不参与 pair）。
+  - `src/components/dialogue/reasoningState.test.ts`：新增 7 项状态机用例（顺序无关、错组合清空、第三次替换、锁定候选、冻结、旧行为兼容等）。
+  - `src/story/story.test.ts`：新增 `link.pair` 文本逐字存在的数据校验（防错字）。
+  - 文档：TECHNICAL v0.11.7、本日志；STORY_SCRIPT 由产品侧同步；README 未改。
+  - 未触碰：音频/BGM、`engine.ts` 章节同步、结局回声、存档、结局判定矩阵、现有线索/候选/`wrongFeedback`/`solvedEffects`/goto、3min 路径。
+- 验证方法、命令或游玩步骤：
+  - `npx vitest run` → 115/115（14 文件）。
+  - `npm run build` → tsc + vite 成功（JS `index-zksCCMUM.js` gzip 118.30 KB、CSS `index-8UPHzExk.css` gzip 7.47 KB、HTML 0.47 KB）。
+  - 无头 Chrome + CDP（1440×900 存档注入）：C2-066 初始 3 条线索 + 引导语 + 候选全 disabled；错选第 1/3 条提示「这两条并不到一起。再看看别的。」并清空选中；锁定态点击候选无效；1→2 与 2→1 两种顺序均串对并显示推断句；指认「郑晓芸」后进入 C2-067，存档 `v_did_ident=1`。
+  - C3-054：无 EV-08 时 2 条线索，含 EV-08 时 3 条（条件线索不参与 pair）；两种情况均能串对并进入 C3-055、`v_did_ident=1`；含 EV-08 时错选条件线索会提示并清空。
+  - 390×844：`docScrollWidth = clientWidth = 390` 无横向滚动；线索列表 `overflow-y:auto`、`max-height:34vh`（286.96px），线索按钮在卡片内。
+  - 3min：不涉及推理节点，FR-13 路径测试全绿。
+- 实际结果：通过。
+- 发布状态：本任务未要求发布，未重新部署；公网仍为 v0.11.3 旧构建。
+- 未解决问题、风险与依赖：串联交互仅在带 `link` 的推理节点启用；无 `link` 节点保持旧行为。
+- 新决策编号或待确认提案：无。
+- 下一步及接手角色：并入 11-30 发布窗口（如需发布另行执行）；STORY_SCRIPT 补记由产品侧完成。
+- 提交 / PR 链接：本条与代码、文档作为单条提交推送 main；哈希以仓库 Git 历史为准。
+
 ## 2026-11-29 — 选择回响 + 结局页「你的回声」（v0.11.6）（开发负责人）
 
 - 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
