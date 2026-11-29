@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '../../state/GameContext';
+import { ENDING_ECHO_HOOK, endingEcho } from '../../story/endingEcho';
 import { ENDINGS } from '../../story/endings';
 import { PixelButton } from '../ui/PixelButton';
 import { EndingGallery } from './EndingGallery';
@@ -20,6 +21,7 @@ export function EndingScreen() {
   const [artFailed, setArtFailed] = useState(false);
   const ending = state.endingId ? ENDINGS[state.endingId] : null;
   const isThreeMin = state.run?.chapter === '3min';
+  const echo = !isThreeMin && state.run ? endingEcho(state.run.flags) : null;
   const artFile = ending ? ENDING_ART[ending.id] : undefined;
   const artSrc = artFile ? `${import.meta.env.BASE_URL}assets/endings/${artFile}` : undefined;
 
@@ -36,6 +38,12 @@ export function EndingScreen() {
         <div className="ending-card__label">回 声 落 定</div>
         <h2 className={`ending-card__name ending-card__name--${ending.tone}`}>{ending.name}</h2>
         <p className="ending-card__desc">{ending.description}</p>
+        {echo && (
+          <div className="ending-card__echo">
+            <p className="ending-card__echo-line">{echo.line}</p>
+            <p className="ending-card__echo-hook">{ENDING_ECHO_HOOK}</p>
+          </div>
+        )}
         {isThreeMin && (
           <div className="ending-card__short">
             <p>这是完整体验的十分之一。</p>

@@ -3,6 +3,33 @@
 > 本文件记录真实工作状态，供两位成员的 Qoder 在新会话恢复上下文。  
 > 记录“已经做了什么、验证了什么、还差什么”；计划不等于完成，未运行不等于通过。
 
+## 2026-11-29 — 选择回响 + 结局页「你的回声」（v0.11.6）（开发负责人）
+
+- 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
+- 起始分支与基线提交：main @ `1f8bbfa`（跨章 chapter 同步修复，103/103）。
+- 任务目标与关联需求：产品侧确认的两项「回响」增强——让关键选择在后续剧情/结局中可见；按要求先任务 2（结局回声），再任务 1（3 处 variants）。
+- 变更文件及原因：
+  - `src/story/endingEcho.ts`（新增）：纯函数 `endingEcho(flags)` 按 10 条固定优先级返回 `{ line }`；`v_cy_act=0` 仅在显式写入时命中（变量缺失走兜底）；导出固定重玩钩子 `ENDING_ECHO_HOOK`。
+  - `src/components/screens/EndingScreen.tsx`：结局描述与按钮之间渲染 `.ending-card__echo`（定向短句 + 重玩钩子）；`run.chapter === '3min'` 不渲染。
+  - `src/styles/screens.css`：新增 `.ending-card__echo` / `__echo-line` / `__echo-hook`（弱化色、小字号、分隔线）。
+  - `src/story/ch1.ts` C1-006：新增 `v_xm_stay=1` 变体——原正文末尾追加「群还在列表第一行……可它一直在那儿。」，原文保持。
+  - `src/story/ch2.ts` C2-087：新增 `v_zy_duty=1` 变体（半完成执行全文）；`v_zy_duty=2` 既有变体未动。
+  - `src/story/ch3.ts` C3-006：新增 `v_did_told=0` 变体（未告知版行动窗口正文）；选项与价格标签未动。
+  - `src/story/endingEcho.test.ts`（新增）：4 项用例——10 个判定值映射、跨变量优先级、显式 0 与全空兜底、无关变量不干扰。
+  - 文档：TECHNICAL.md v0.11.6、本日志；STORY_SCRIPT 由产品侧统一补记，开发未改；README 未改。
+  - 未触碰：`public/assets/audio/**`、`src/audio/**`、`engine.ts` 章节同步、存档格式、结局判定矩阵与 ENDINGS 文案、既有选项/正文/已有 variants、3min 路径。
+- 验证方法、命令或游玩步骤：
+  - `npx vitest run` → 107/107（14 文件）。
+  - `npm run build` → tsc + vite 成功（JS `index-pwpQ1LwU.js` gzip 117.81 KB、CSS `index-BhyKCVgG.css` gzip 7.35 KB、HTML 0.47 KB）。
+  - 无头 Chrome + CDP（1440×900）伪造 `eos.save.v2` 分段验证：C1-006 `v_xm_stay=0` 仅原文 / `=1` 原文+回响行；C2-087 `duty=1` 半完成文本 / `duty=2` 既有完成文本；C3-006 `told=1` 原文 / `told=0` 新变体且 5 个选项完整；结局屏 `v_cy_act=3` →「你把删掉的那句话发了出去。这次，群里的人都看见了。」、`v_zy_duty=2` →「六项清单，你一项一项做完了——最后一个是她自己。」、全空 → 兜底「这一周，你说了些什么，也沉默过什么。」、3min 结局不渲染回声块且保留「这是完整体验的十分之一」短版提示。
+  - 390×844 结局屏：`docScrollWidth = clientWidth = 390`，无横向滚动；回声块位于卡片内（echo 62.5–327.5 / card 19.5–370.5），卡片未撑破。
+- 实际结果：通过。
+- 发布状态：本任务未要求发布，未重新部署；公网仍为 v0.11.3 旧构建。
+- 未解决问题、风险与依赖：三处回响依赖真实选择路径写入的 flags（既有引擎与章节路径测试覆盖）；3min 保持无回声。
+- 新决策编号或待确认提案：无。
+- 下一步及接手角色：按产品侧计划并入 11-30 发布窗口（如需发布另行执行）；STORY_SCRIPT 补记由产品侧完成。
+- 提交 / PR 链接：本条与代码、文档作为单条提交推送 main；哈希以仓库 Git 历史为准。
+
 ## 2026-11-29 — ch2 手机外放试听通过：音频冻结（开发负责人）
 
 - 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
