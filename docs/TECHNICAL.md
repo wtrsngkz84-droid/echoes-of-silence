@@ -1,6 +1,6 @@
 # TECHNICAL — 《沉默的回声》技术架构说明
 
-> 维护人：开发 / 技术负责人。版本：v0.11.7。日期：2026-11-29。
+> 维护人：开发 / 技术负责人。版本：v0.11.8。日期：2026-11-29。
 > 本文件描述实际实现的架构、数据接口、状态变量、存档方案与验证方式。
 > 重大架构变更必须更新本文件并在 docs/QODER_DEV_LOG.md 留痕。
 > v0.2：对齐 P-014（GAMEPLAY_DESIGN §7.1 五结局判定矩阵 + v_* 数值变量 + EV 证据编号）。
@@ -25,6 +25,7 @@
 > v0.11.3：ch2《暗涌》定向修复（§14.3）——仅重制 ch2：八分主干（仅 2 小节十六分）、C4–D5、6.8kHz 柔和低通、无高频泛音/击键层、约 30ms 软起音、200–800Hz 中频支撑、18% 湿声；>4kHz 能量 OGG 0.03% / MP3 0.28%；ch1/ch3/menu 未改。
 > v0.11.6：选择回响 + 结局页「你的回声」——C1-006 / C2-087 / C3-006 三处 `variants` 回响；EndingScreen 在描述与按钮之间按 flags 渲染定向短句 + 固定重玩钩子，3min 结局不显示。
 > v0.11.7：线索串联——C2-066 / C3-054 推理面板指认前先选两条线索串联（`ReasoningContent.link`，按文本、顺序不限）；串对解锁候选并显示推断句，串错提示并清空（不计错）。
+> v0.11.8：修复 C2-003 电话节点有选项时通话面板与选项重叠——`.phone-call` 纳入 `.game-bottom--choices` 静态堆叠组，字幕区限高内部滚动；桌面与 390 均不重叠。
 
 ## 1. 技术栈与运行方式
 
@@ -287,6 +288,7 @@ interface NodeVariant {
 - **BGM V0.4（v0.11.4，2026-11-29）**：三章主题曲替换为产品负责人提供的 AI 生成完整曲目（ch1 3:30 / ch2 2:17 / ch3 3:04，mp3 单章 3.15–4.33 MiB），menu 保留原曲；ogg 下线（含 menu.ogg），`bgm.ts` 改 mp3 单格式加载（移除 ogg 优先与错误回退）；−18dB、600ms 交叉淡化、静音记忆不变。
 - **选择回响与结局回声（v0.11.6，2026-11-29）**：C1-006（`v_xm_stay=1`，原文追加群/红点行）、C2-087（`v_zy_duty=1`，半完成执行全文）、C3-006（`v_did_told=0`，未告知版行动窗口正文）三处 `variants` 回响，均不跨 POV；EndingScreen 在描述与按钮之间新增「你的回声」（`src/story/endingEcho.ts` 按 flags 取第一条命中 + 固定重玩钩子），`run.chapter === '3min'` 不显示，3min 漏斗页不变。
 - **线索串联（v0.11.7，2026-11-29）**：C2-066 / C3-054 推理面板在指认前须先选两条线索串联（`ReasoningContent.link`，按完整文本匹配、顺序不限）；串对前候选禁用，串错提示并清空选中（不计错、可重试），串对后显示推断句并解锁候选；无 `link` 的推理节点保持「线索展示 + 直接指认」旧行为；390px 线索列表限高内部滚动。
+- **电话堆叠修复（v0.11.8，2026-11-29）**：`.game-bottom--choices` 的静态定位重置组补充 `.phone-call`；桌面与 ≤900px 竖屏新增堆叠尺寸（桌面 `min(420px,84%)`、移动端 92%/420px 上限，`max-height:40vh`，字幕区 `32vh` 内部滚动）。无选项时 `.phone-call` 保持原绝对定位（桌面 bottom 18%、移动端 8%）。
 - **待实现**：群聊玩家发言深度（PRD-TBD-02）、像素字库、证据物小图（ASSET_LIST §11 P2）、分享卡（OG 图）与 meta、C3-009 的专用尾声数据节点（当前出口由标题/结局屏承担）。
 - **引擎设计已预留**：`settlement` 节点类型（章末结算）、`clues` 条件、meta 图鉴、`variants` 条件文本、`price` 价格标签、`deletedMessages` 存档字段。
 
@@ -317,3 +319,4 @@ interface NodeVariant {
 - 2026-11-29 v0.11.4：三章 BGM 替换为产品负责人提供的 AI 生成完整曲目。`ch1/ch2/ch3.mp3` 覆盖（3:30 / 2:17 / 3:04，172–192kbps，合计 12,275,136 bytes / 11.71 MiB；母带峰值 0.945 / 1.000 / 0.966，RMS 0.119 / 0.131 / 0.142）；menu.mp3 不变。旧 ogg（含 menu.ogg）删除，`src/audio/bgm.ts` 改 mp3 单格式（移除 ogg 优先与错误回退）；播放参数不变（−18dB≈0.126、600ms 交叉淡化、整曲 loop、静音记忆）。应用内浏览器实测：ch1–ch3 进入对应章节均正确加载并播放，静音开/关往返正常且 `localStorage.eos.bgm.muted` 持久化，控制台零报错；三曲 HTTP 200、44.1kHz 立体声解码通过。测试 102/102；build 成功（JS `index-BR00Eod8.js` gzip 116.98 KB、CSS `index-BbatdVOa.css` 不变）。已知：整曲循环无无缝接缝处理；单章 3.15–4.33 MiB（懒加载，旧 ≤1.5MB 规格不再适用）；新曲母带峰值≈1.0，BGM 实际响度比旧曲高约 3dB（增益未改）。
 - 2026-11-29 v0.11.6：选择回响 + 结局页「你的回声」。新增 3 处 `variants`：C1-006 `v_xm_stay=1` 在原文末尾追加「群还在列表第一行……」；C2-087 `v_zy_duty=1` 替换为半完成执行文本（`=2` 既有变体未动）；C3-006 `v_did_told=0` 替换为未告知版正文（选项与价格标签未动）。新增 `src/story/endingEcho.ts` 纯函数：10 条优先级映射 + 兜底，`v_cy_act=0` 仅在显式写入时命中（变量缺失走兜底）；`EndingScreen` 在描述与按钮之间渲染 `.ending-card__echo`（定向句 + 固定钩子「同一周，换一种沉默，回声会不同。」），`run.chapter === '3min'` 不显示，3min 漏斗页不变；`screens.css` 新增 `.ending-card__echo / __echo-line / __echo-hook`（弱化色、小字号、分隔线）。未触碰音频/BGM 代码、引擎 chapter 同步、存档格式、结局判定矩阵与 ENDINGS 文案、既有选项/正文/已有 variants、3min 路径。测试 107/107（新增 4 项回声映射用例）；build 成功（JS `index-pwpQ1LwU.js` gzip 117.81 KB、CSS `index-BhyKCVgG.css` gzip 7.35 KB、HTML 0.47 KB）。无头 Chrome + CDP 验证：C1-006 有/无 `v_xm_stay=1`、C2-087 `duty=1/2`、C3-006 `told=0/1` 文案正确且 C3-006 五个选项完整；结局屏 `v_cy_act=3` / `v_zy_duty=2` / 全空（兜底）/ 3min（无回声块、保留短版提示）；390×844 下 `docScrollWidth=clientWidth=390` 无横向滚动，回声块在卡片内。
 - 2026-11-29 v0.11.7：线索串联（指认前先串两条线索）。`ReasoningContent` 新增可选 `link`（`pair`/`prompt`/`successLine`/`wrongFeedback`；`pair` 按完整文本匹配、顺序不限，不使用下标）；`reasoningState` 增加 `picked`/`linked` 与 `toggleReasoningClue`——未满 2 条加入并清空提示、满 2 条命中 pair 则锁定候选、未命中则提示 `link.wrongFeedback` 并清空选中（不计 `wrongPicks`）、已满 2 条替换最早选中、`solved`/`linked` 后冻结；`pickReasoningCandidate` 在 `link && !linked` 时直接返回原状态。`ReasoningPanel` 线索项改为 button（`aria-pressed`、选中高亮），显示引导语与 `successLine`，串联前候选 `disabled` 弱化；`game.css` 新增串联样式与 ≤560px 线索列表 `max-height:34vh` + `overflow-y:auto`。C2-066（3 条线索）与 C3-054（2 条 + EV-08 条件线索不参与 pair）接入定稿文案；C2-006 聊天节点与其他无 link 节点行为不变。未触碰音频/BGM、章节同步、结局回声、存档、结局判定矩阵、现有线索/候选/`wrongFeedback`/`solvedEffects`/goto。测试 115/115（状态机新增 7 项、`link.pair` 数据校验 1 项）；build 成功（JS `index-zksCCMUM.js` gzip 118.30 KB、CSS `index-8UPHzExk.css` gzip 7.47 KB、HTML 0.47 KB）。无头 Chrome + CDP：C2-066 初始候选锁定、错组合提示并清空、锁定态点击无效、两种顺序均串对、指认后进入 C2-067 且 `v_did_ident=1`；C3-054 无 EV-08（2 条）与含 EV-08（3 条）均串对并进入 C3-055；390×844 无横向滚动、线索列表内部滚动生效。
+- 2026-11-29 v0.11.8：修复 C2-003「晓芸电话 · 11/27 20:50」有 3 个选项时通话面板压住选项。根因：`.game-bottom--choices` 只重置了 `.dialogue-box / .phone-chat / .choice-list` 的绝对定位，漏掉 `.phone-call`（仍 `position:absolute; bottom:18%`，移动端 8%）。修复：把 `.phone-call` 加入静态定位重置组（`position:static; left/right/bottom:auto; transform:none`）；桌面新增 `.game-bottom--choices > .phone-call`（`width:min(420px,84%)`、flex column、`max-height:40vh`）与 `__body`（`flex:1 1 auto; min-height:0; max-height:32vh`），≤900px 竖屏同样处理（宽度沿用该块 92% / `max-width:420px`）。仅改 `src/styles/game.css`；`PhoneCall.tsx`、文案、逻辑、音频/BGM、引擎、存档均未动；无选项电话节点保持原绝对定位（当前剧本仅 C2-003 一个 call 节点且带选项）。测试 115/115 不变；build 成功（JS `index-D3czovDw.js` gzip 118.30 KB、CSS `index-BuWGdRYc.css` gzip 7.50 KB、HTML 0.47 KB）。无头 Chrome + CDP：1440×900 call bottom 577.6 / choice-list top 589.6（gap 12px，不重叠），3 个选项完整可见且 O1/O2/O3 分别进入 C2-031/032/033 并写入 `v_zy_compound` 0/1/2；390×844 call bottom 636.7 / list top 646.7（gap 10px），电话面板 358.8px（92%）、无横向滚动；运行时加长字幕后字幕区 `clientHeight 265 / scrollHeight 640`、内部滚动生效且选项未被挤压、call 高度维持 40vh 上限。

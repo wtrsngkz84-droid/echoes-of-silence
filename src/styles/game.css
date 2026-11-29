@@ -67,6 +67,7 @@
 
 .game-bottom--choices > .dialogue-box,
 .game-bottom--choices > .phone-chat,
+.game-bottom--choices > .phone-call,
 .game-bottom--choices > .choice-list {
   position: static;
   left: auto;
@@ -101,6 +102,19 @@
 .game-bottom--choices > .phone-chat .phone-chat__body {
   flex: 1 1 auto;
   height: auto;
+  min-height: 0;
+  max-height: 32vh;
+}
+
+.game-bottom--choices > .phone-call {
+  width: min(420px, 84%);
+  display: flex;
+  flex-direction: column;
+  max-height: 40vh;
+}
+
+.game-bottom--choices > .phone-call .phone-call__body {
+  flex: 1 1 auto;
   min-height: 0;
   max-height: 32vh;
 }
@@ -1817,6 +1831,7 @@
 
   .game-bottom--choices > .dialogue-box,
   .game-bottom--choices > .phone-chat,
+  .game-bottom--choices > .phone-call,
   .game-bottom--choices > .choice-list {
     position: static;
     left: auto;
@@ -1857,6 +1872,18 @@
   .game-bottom--choices > .phone-chat .phone-chat__body {
     flex: 1 1 auto;
     height: auto;
+    min-height: 0;
+    max-height: 32vh;
+  }
+
+  .game-bottom--choices > .phone-call {
+    display: flex;
+    flex-direction: column;
+    max-height: 40vh;
+  }
+
+  .game-bottom--choices > .phone-call .phone-call__body {
+    flex: 1 1 auto;
     min-height: 0;
     max-height: 32vh;
   }

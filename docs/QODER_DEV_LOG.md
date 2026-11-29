@@ -3,6 +3,32 @@
 > 本文件记录真实工作状态，供两位成员的 Qoder 在新会话恢复上下文。  
 > 记录“已经做了什么、验证了什么、还差什么”；计划不等于完成，未运行不等于通过。
 
+## 2026-11-29 — 修复 C2-003 电话面板与选项重叠（v0.11.8）（开发负责人）
+
+- 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
+- 起始分支与基线提交：main @ `4a5aa4f`（线索串联，115/115）。
+- 问题：第二章 C2-003「晓芸电话 · 11/27 20:50」带 3 个选项时，通话字幕与来电人信息区被选项列表压住（产品负责人试玩截图确认）。
+- 根因：`GameScreen` 有选项时使用 `.game-bottom--choices` 底部堆叠，但静态定位重置组只包含 `.dialogue-box / .phone-chat / .choice-list`，漏了 `.phone-call`——它仍保持 `position:absolute; bottom:18%`（移动端 8%），与正常堆叠的选项列表重叠。
+- 变更文件及原因：仅 `src/styles/game.css`。
+  - 把 `.phone-call` 加入 `.game-bottom--choices` 静态定位重置组（`position:static; left/right/bottom:auto; transform:none`），桌面与 ≤900px 竖屏两处。
+  - 桌面新增 `.game-bottom--choices > .phone-call`（`width:min(420px,84%)`、flex column、`max-height:40vh`）与 `.phone-call__body`（`flex:1 1 auto; min-height:0; max-height:32vh`，沿用原有 `overflow-y:auto`）。
+  - ≤900px 竖屏同样新增两条（宽度沿用该块已有的 92% / `max-width:420px`）。
+  - 未改 `PhoneCall.tsx`、任何文案/逻辑、音频/BGM、引擎、存档；无选项时 `.phone-call` 保持原绝对定位（当前剧本仅 C2-003 一个 call 节点且带选项）。
+  - 文档：TECHNICAL v0.11.8、本日志；STORY_SCRIPT 未动。
+- 验证方法、命令或游玩步骤：
+  - `npx vitest run` → 115/115（14 文件，CSS-only 无测试变化）。
+  - `npm run build` → tsc + vite 成功（JS `index-D3czovDw.js` gzip 118.30 KB、CSS `index-BuWGdRYc.css` gzip 7.50 KB、HTML 0.47 KB）。
+  - 无头 Chrome + CDP（1440×900 存档注入）：`.phone-call` 与 `.choice-list` 不相交——call bottom 577.6 / list top 589.6（gap 12px，与产品参考的 583/595 同为 12px 间隔）；call `position:static; bottom:auto; transform:none`、宽 420px；3 个选项完整可见且可点击，O1/O2/O3 分别进入 C2-031/032/033 并写入 `v_zy_compound=0/1/2`。
+  - 390×844：call bottom 636.7 / list top 646.7（gap 10px，不重叠）；电话面板 358.8px（92%）、无横向滚动、3 个选项完整在视口内；O3 可点击并进入 C2-033。
+  - 字幕内部滚动：运行时克隆 4 条台词加长内容后，`.phone-call__body` clientHeight 265 / scrollHeight 640，`overflow-y:auto` 且 `scrollTop` 可变化；call 高度维持 40vh（337.6px）上限，选项未被挤压、仍无重叠。
+  - 无选项电话节点：当前剧本无此类节点；基础 `.phone-call` 绝对定位规则未改动，回归不适用。
+- 实际结果：通过。
+- 发布状态：本任务未要求发布，未重新部署；公网仍为 v0.11.3 旧构建。
+- 未解决问题、风险与依赖：无。
+- 新决策编号或待确认提案：无。
+- 下一步及接手角色：并入 11-30 发布窗口（如需发布另行执行）。
+- 提交 / PR 链接：本条与 CSS、文档作为单条提交推送 main；哈希以仓库 Git 历史为准。
+
 ## 2026-11-29 — 线索串联：指认前先串两条线索（v0.11.7）（开发负责人）
 
 - 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
