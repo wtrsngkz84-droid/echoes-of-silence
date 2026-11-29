@@ -31,11 +31,6 @@ function getAudioHost(): HTMLDivElement {
   return audioHost;
 }
 
-function oggSupported(): boolean {
-  if (typeof document === 'undefined') return false;
-  return document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"') !== '';
-}
-
 function readMuted(): boolean {
   try {
     return localStorage.getItem(MUTE_KEY) === '1';
@@ -210,24 +205,7 @@ export class BgmController {
     audio.volume = 0;
     getAudioHost().appendChild(audio);
     const channel: Channel = { key, audio };
-    const useOgg = oggSupported();
-    audio.src = assetUrl(`${TRACK_PATH[key]}.${useOgg ? 'ogg' : 'mp3'}`);
-
-    if (useOgg) {
-      audio.addEventListener(
-        'error',
-        () => {
-          if (this.disposed) return;
-          audio.src = assetUrl(`${TRACK_PATH[key]}.mp3`);
-          audio.load();
-          if (this.current === channel || this.next === channel) {
-            void audio.play().catch(() => undefined);
-          }
-        },
-        { once: true },
-      );
-    }
-
+    audio.src = assetUrl(`${TRACK_PATH[key]}.mp3`);
     return channel;
   }
 

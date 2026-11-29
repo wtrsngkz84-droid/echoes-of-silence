@@ -49,7 +49,7 @@ npm run preview    # 本地预览构建产物
 - `vite.config.ts` 使用 `base: './'`，构建产物全部为相对资源，可直接放在任意子路径；`index.html` 单入口，无路由依赖，静态刷新返回 200。
 - 发布方式：`npm run build` → 将 `dist/` 交给 Qoder Sites / 静态托管；v0.11.2 发布的 `dist` 与线上 asset 哈希一致（`index-BKDfnFDj.js` / `index-BbatdVOa.css`，SHA256 逐一比对相同；本次仅音频替换，JS/CSS 哈希不变）。
 - 构建体积基线（gzip）：JS 117.15 KB、CSS 7.31 KB、HTML 0.47 KB。
-- 素材体积：`public/assets/` 24 个 PNG 合计 3,255,274 bytes（3.10 MiB）；BGM 8 个文件合计 3,893,292 bytes（3.71 MiB），单段 ogg 242–442 KB、mp3 641 KB（均 <1.5MB）。
+- 素材体积：`public/assets/` 24 个 PNG 合计 3,255,274 bytes（3.10 MiB）；BGM 4 个 mp3 合计 12,916,329 bytes（12.32 MiB）：menu 626 KB、ch1 4.33 MiB、ch2 3.15 MiB、ch3 4.22 MiB（V0.4 起 mp3 单格式，ogg 已下线）。
 
 ### 终端适配与设计变量（v0.9）
 
@@ -194,10 +194,9 @@ interface NodeVariant {
 - 挂点按 §9：C1-005/006/007 hurt、C1-008/010 hope、C2-003/004/005 strained、C2-007/008 crack、C3-002/004 tense、C3-006/007 resolve。
 - 无 speaker 的旁白/内心节点由 mood 推导 POV 角色（hurt/hope→xiaoman、strained/crack→yuAn、tense/resolve→chenyu）。有选项时桌面立绘移至左上 9%，移动端无选项时上移至 36%，避免被对话/选项遮挡。
 
-**章节 BGM（v0.11.0 / V0.3 / v0.11.2 音色升级，ASSET_LIST §10 / §14）**：
-- `public/assets/audio/bgm/{menu,ch1,ch2,ch3}.{ogg,mp3}`：40s 无缝循环；menu 保持 2026-11-27 ambient（未改动）；ch1–ch3 为钢琴主导原创曲：ch1「空椅子」60 BPM A 小调（主织体 C4–C5，短动机+长留白）、ch2「暗涌」72 BPM D 小调（C4–D5 八分主干，仅 2 小节十六分推进 + 短低频脉冲/轻心跳；6.8kHz 柔和低通、无高频泛音/击键层、约 30ms 软起音、200–800Hz 中频支撑、18% 湿声）、ch3「余白」54 BPM C 大调（C4–E5 长音 + 轻合成弦垫，最大留白）。单段 ogg 263–381 KB、mp3 641 KB（均 <1.5MB）；授权登记见 `docs/ASSET_LIST.md` §12。
-- 原创方法（§14.2 选 b）：增强参数化合成——3 个力度层（soft/mid/hard，泛音/衰减/击键差异）、击键噪声层、踏板/共鸣总线、高频泛音与空气层；力度随机 ±8%、时值 ±10ms、乐句 rubato、踏板延音；add9/maj7/sus 色彩和弦；14% 湿声、钢琴偏左/弦垫偏右；100Hz 低切、峰值约 −3dBFS。无采样、无拼接、无外部音源；不模仿既有作品旋律/主题。
-- ch2 V0.3.1 定向修复（§14.3）：去掉 ch2 的 7.2/9.1/11.3 倍高频泛音、3.8kHz air 与击键噪声；琶音 6.8kHz 低通；attack 约 26–34ms；十六分只保留 2 小节推进，最高 D5；hard 力度仅 1 处转折；200–800Hz 中频支撑、18% 湿声。实测 >4kHz 能量 OGG 0.03% / MP3 0.28%，200–800Hz 约 78%，母带峰值 −3dBFS；ch1/ch3/menu 未改。
+**章节 BGM（V0.4 起 mp3 单格式，ASSET_LIST §15；历史见 §14）**：
+- `public/assets/audio/bgm/{menu,ch1,ch2,ch3}.mp3`：menu 保持 2026-11-27 ambient（40s 循环、626 KB、CC0）；ch1–ch3 为产品负责人提供的 AI 生成完整曲目（ch1 3:30 / ch2 2:17 / ch3 3:04，172–192kbps，单章 3.15–4.33 MiB），`audio.loop` 整曲循环。原 ogg 占位文件与 V0.3 参数化合成版已全部退场；40s 无缝接缝不再适用（如需无缝需重新编排音频）。授权登记见 `docs/ASSET_LIST.md` §15。
+- 历史（仅存档，不再运行时使用）：v0.11.0–v0.11.3 的 ch1–ch3 为增强参数化合成钢琴原创曲（3 力度层、击键噪声、踏板共鸣、高频泛音；ch2 于 v0.11.3 定向去刺），全部已被 V0.4 替换。
 - `src/audio/track.ts`：页面/章节 → BGM key（标题/警告/结局/画廊/回顾 → menu；完整版按 chapter；3min S1→ch1、S2→ch2、S3/S4→ch3、S5→menu）。
 - `src/audio/bgm.ts`：`BgmController` 双轨 `Audio` 循环；首次用户手势解锁，`preload=auto` 懒加载；切换 600ms 线性交叉淡化，默认音量 −18dB（≈0.126）；静音 220ms 淡出并暂停，状态写 `localStorage.eos.bgm.muted`；音频元素挂到隐藏 host 便于状态检查。
 - `src/audio/BgmContext.tsx` 在 `App` 内包裹 `GameProvider`，随 `screen/run.chapter/currentNodeId` 切轨；标题屏右上 `BgmToggle`，游戏菜单增加「BGM：开/关」。
@@ -283,6 +282,7 @@ interface NodeVariant {
 - **收尾交付（v0.9）**：三档视口真机自测完成；生产构建通过并已用 Qoder Sites 公网发布（公开访问、匿名可玩）；`dist/` 可直接静态部署。发布素材存于 `release-assets/`（游戏内 3 张 + 过程记录 3 张）。
 - **视觉一档（v0.10.1）**：6 立绘 + 5 场景 + 2 表情包 + 5 结局插画已接入，缺图回退可用；素材合计 2,311,560 bytes（2.20 MiB，≤2.5MB）。有选项时 390/768/1440 统一上下堆叠，桌面正文不再被选项覆盖。分享卡未产出；像素字库仍为占位。
 - **P4 第二档（v0.11.0 / v0.11.1 / v0.11.2 / v0.11.3）**：6 神态差分接入主线节点（`portraitMood`）；4 段原创 CC0 BGM（40s、ogg+mp3、交叉淡化、−18dB、静音记忆）接入，8 个音频文件合计 3.71 MiB；ch1–ch3 为增强参数化钢琴原创曲，ch2 于 v0.11.3 定向去刺（八分主干/柔和低通/中频支撑/18% 湿声），menu 保持 ambient 版。证据物小图（P2）延期，线索面板维持文本卡。
+- **BGM V0.4（v0.11.4，2026-11-29）**：三章主题曲替换为产品负责人提供的 AI 生成完整曲目（ch1 3:30 / ch2 2:17 / ch3 3:04，mp3 单章 3.15–4.33 MiB），menu 保留原曲；ogg 下线（含 menu.ogg），`bgm.ts` 改 mp3 单格式加载（移除 ogg 优先与错误回退）；−18dB、600ms 交叉淡化、静音记忆不变。
 - **待实现**：群聊玩家发言深度（PRD-TBD-02）、像素字库、证据物小图（ASSET_LIST §11 P2）、分享卡（OG 图）与 meta、C3-009 的专用尾声数据节点（当前出口由标题/结局屏承担）。
 - **引擎设计已预留**：`settlement` 节点类型（章末结算）、`clues` 条件、meta 图鉴、`variants` 条件文本、`price` 价格标签、`deletedMessages` 存档字段。
 
@@ -309,3 +309,4 @@ interface NodeVariant {
 - 2026-11-28 v0.11.1：BGM V0.3 钢琴主导重制。ch1「空椅子」60 BPM A 小调钢琴独奏（短动机+长留白）、ch2「暗涌」72 BPM D 小调钢琴琶音（八分/十六分 + 低频脉冲/轻心跳）、ch3「余白」54 BPM C 大调钢琴长音 + 轻合成弦垫；均为参数化合成原创（无采样/拼接/外部音源），同名覆盖 `ch1/ch2/ch3.{ogg,mp3}`，menu 不变，代码零改动。8 个音频文件合计 3,800,975 bytes（3.63 MiB）；三首均 40s、单段 <1.5MB；公网直链 200 且 SHA256 与本地一致；测试 102 项不变。
 - 2026-11-28 v0.11.2：BGM 音色与演奏升级（§14.2 方案 b）。钢琴合成器增加 3 力度层、击键噪声、踏板/共鸣总线、高频泛音/空气层；演奏加入力度 ±8%、时值 ±10ms、乐句 rubato、踏板延音；和声使用 add9/maj7/sus 色彩；混音 14% 湿声、钢琴偏左/弦垫偏右、100Hz 低切、峰值 −3dBFS。ch1–ch3 主织体上移 C4–C6，低频 <120Hz 降至 0.2–3.2%、中频 75–91%；ch2 密集段进入 hard 力度层，ch1/ch3 保留长留白与起伏。8 个音频文件合计 3,982,975 bytes（3.80 MiB）；公网直链 200 且 SHA256 与本地一致；menu 未变；测试 102 项不变。已知项：仍为合成钢琴而非采样库；手机外放需产品侧 A/B 最终确认；本轮后冻结。
 - 2026-11-28 v0.11.3：ch2《暗涌》定向修复（§14.3）。仅重制 ch2：去掉 7.2/9.1/11.3 倍高频泛音、3.8kHz air 与击键噪声；琶音 6.8kHz 低通；十六分仅 2 小节推进、最高 D5；hard 力度仅 1 处转折；attack 约 30ms；200–800Hz 中频支撑、18% 湿声。实测 >4kHz 能量 OGG 0.03% / MP3 0.28%（≤1%），母带峰值 −3dBFS；ch2 新哈希 `b52a8842…`/`36017c1f…`，ch1/ch3/menu 未改。代码零改动，测试 102 项不变。产品手机外放 30 秒「不刺耳」通过后音频冻结。
+- 2026-11-29 v0.11.4：三章 BGM 替换为产品负责人提供的 AI 生成完整曲目。`ch1/ch2/ch3.mp3` 覆盖（3:30 / 2:17 / 3:04，172–192kbps，合计 12,275,136 bytes / 11.71 MiB；母带峰值 0.945 / 1.000 / 0.966，RMS 0.119 / 0.131 / 0.142）；menu.mp3 不变。旧 ogg（含 menu.ogg）删除，`src/audio/bgm.ts` 改 mp3 单格式（移除 ogg 优先与错误回退）；播放参数不变（−18dB≈0.126、600ms 交叉淡化、整曲 loop、静音记忆）。应用内浏览器实测：ch1–ch3 进入对应章节均正确加载并播放，静音开/关往返正常且 `localStorage.eos.bgm.muted` 持久化，控制台零报错；三曲 HTTP 200、44.1kHz 立体声解码通过。测试 102/102；build 成功（JS `index-BR00Eod8.js` gzip 116.98 KB、CSS `index-BbatdVOa.css` 不变）。已知：整曲循环无无缝接缝处理；单章 3.15–4.33 MiB（懒加载，旧 ≤1.5MB 规格不再适用）；新曲母带峰值≈1.0，BGM 实际响度比旧曲高约 3dB（增益未改）。
