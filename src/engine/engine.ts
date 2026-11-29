@@ -58,6 +58,7 @@ export function enterNode(run: RunState, index: StoryIndex, nodeId: string): Run
 
   return {
     ...run,
+    chapter: node.chapter,
     currentNodeId: nodeId,
     flags,
     clues,

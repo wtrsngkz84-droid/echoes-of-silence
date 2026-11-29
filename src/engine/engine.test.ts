@@ -272,6 +272,17 @@ describe('engine 节点推进', () => {
     expect(() => startChapter(index, 'ch2')).toThrowError();
   });
 
+  it('跨章推进时同步 run.chapter（回归：第二章起顶栏仍显示第一章）', () => {
+    const crossNodes: StoryNode[] = [
+      { id: 'C1-001', chapter: 'ch1', kind: 'narration', text: '一', goto: 'C2-001' },
+      { id: 'C2-001', chapter: 'ch2', kind: 'narration', text: '二' },
+    ];
+    const crossIndex = buildStoryIndex(crossNodes, { ch1: 'C1-001', ch2: 'C2-001' });
+    const run = advanceNode(startChapter(crossIndex, 'ch1'), crossIndex);
+    expect(run.chapter).toBe('ch2');
+    expect(run.currentNodeId).toBe('C2-001');
+  });
+
   it('enterNode 应用 effects、收集线索、记录访问', () => {
     let run = enterNode(runOf(), index, 'C1-002');
     expect(run.flags.temp_a).toBe(true);
