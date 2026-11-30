@@ -3,6 +3,15 @@
 > 本文件记录真实工作状态，供两位成员的 Qoder 在新会话恢复上下文。  
 > 记录“已经做了什么、验证了什么、还差什么”；计划不等于完成，未运行不等于通过。
 
+## 2026-11-30 — 公网发布 v0.11.15（开发负责人）
+
+- 起始分支与基线提交：main @ `46baae1`（v0.11.15，118/118）。
+- 发布动作：Qoder Sites `prepare_site` → `publish_site` → `show_publish_confirmation`；actionId `3d419350-39da-4730-be6b-c2c85f35dd02`，deploymentId `01a22b5b-db29-7eee-b93e-ca16648645f6`，releaseId `01a22b5c-23b2-7c21-b433-e6079c5acd66`。
+- 产物：JS `index-DZ_-Cynj.js` gzip 118.92 KB、CSS `index-BJxNQQy5.css` gzip 7.74 KB、HTML 0.47 KB。
+- 公网校验：站点 200；首页引用 `assets/index-DZ_-Cynj.js` / `assets/index-BJxNQQy5.css`；公网 JS/CSS SHA256 与本地 `dist` 一致（`3e3c68d7…` / `2e8800ef…`）；`ch2.mp3` `29b319f3…`、`endings/e1.png` `9b07230e…` 亦一致。
+- 内容跨度：公网由 v0.11.3 更新至 v0.11.15（BGM V0.4、跨章同步、选择回响/结局回声、线索串联、电话布局、画廊图文/放大、EV/E 编号清理、typing 跳过、标题 tooltip、3min 角标、移动端标题修复）。
+- 访问范围未变（公开）；描述文件由 Sites 工具写回并随本条提交。
+
 ## 2026-11-30 — 移动端收尾（v0.11.15）（开发负责人）
 
 - 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
