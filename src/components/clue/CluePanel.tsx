@@ -21,7 +21,6 @@ export function CluePanel() {
             <div key={clue.id} className="clue-item">
               <div className="clue-item__head">
                 <span className="clue-item__name">{clue.name}</span>
-                <span className="clue-item__fact">{clue.factRef}</span>
               </div>
               <p className="clue-item__desc">{clue.description}</p>
             </div>

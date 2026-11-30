@@ -1,6 +1,6 @@
 # TECHNICAL — 《沉默的回声》技术架构说明
 
-> 维护人：开发 / 技术负责人。版本：v0.11.10。日期：2026-11-30。
+> 维护人：开发 / 技术负责人。版本：v0.11.11。日期：2026-11-30。
 > 本文件描述实际实现的架构、数据接口、状态变量、存档方案与验证方式。
 > 重大架构变更必须更新本文件并在 docs/QODER_DEV_LOG.md 留痕。
 > v0.2：对齐 P-014（GAMEPLAY_DESIGN §7.1 五结局判定矩阵 + v_* 数值变量 + EV 证据编号）。
@@ -27,6 +27,7 @@
 > v0.11.7：线索串联——C2-066 / C3-054 推理面板指认前先选两条线索串联（`ReasoningContent.link`，按文本、顺序不限）；串对解锁候选并显示推断句，串错提示并清空（不计错）。
 > v0.11.8：修复 C2-003 电话节点有选项时通话面板与选项重叠——`.phone-call` 纳入 `.game-bottom--choices` 静态堆叠组，字幕区限高内部滚动；桌面与 390 均不重叠。
 > v0.11.10：结局画廊图文卡片——解锁卡显示对应结局插画（同名 `e{id}.png`），未解锁显示虚线占位；桌面两列 / 390 单列，图集内部滚动。
+> v0.11.11：界面清理与补图——线索面板与 C3-041 选项不再显示 `EV-xx` 内部编号；新增予安 `wounded`（委屈）与 `soft`（释然）两张表情差分（C2-065 / C2-087）；结局画廊已解锁卡片可点击放大（lightbox，Esc / 点背景关闭）。
 
 ## 1. 技术栈与运行方式
 
@@ -192,11 +193,11 @@ interface NodeVariant {
 - `public/assets/endings/`：5 张 800×450 结局插画（`e1.png`～`e5.png`）。`EndingScreen` 按 endingId 映射并在卡面顶部渲染，预留 `onError` 隐藏；缺图不显示。
 - 压缩：环境无 pngquant/oxipng，使用 Pillow 调色板量化（立绘 40 色、场景 32 色、表情包/结局 32 色，无抖动）+ `optimize`；18 个文件合计 2,311,560 bytes。
 
-**神态差分（v0.11.0，ASSET_LIST §9）**：
-- `public/assets/characters/{id}-{mood}.png`：`xiaoman-hurt/hope`、`yuan-strained/crack`、`chenyu-tense/resolve`（768×1024，图生图，保服装/构图/色板）。
+**神态差分（v0.11.0 / v0.11.11，ASSET_LIST §9）**：
+- `public/assets/characters/{id}-{mood}.png`：`xiaoman-hurt/hope`、`yuan-strained/crack`、`chenyu-tense/resolve`（768×1024，图生图，保服装/构图/色板）；v0.11.11 追加 `yuan-wounded`（委屈/忍泪）与 `yuan-soft`（释然/浅笑），沿用图生图、384×512（显示高 128px，足够）。
 - `StoryNode.portraitMood?: string`；`PixelAvatar` 依次尝试 `{base}-{mood}.png` → `{base}.png` → 12×12 网格；`base` 取默认立绘文件名（避免 `yuAn` 与 `yuan.png` 大小写不一致）。
-- 挂点按 §9：C1-005/006/007 hurt、C1-008/010 hope、C2-003/004/005 strained、C2-007/008 crack、C3-002/004 tense、C3-006/007 resolve。
-- 无 speaker 的旁白/内心节点由 mood 推导 POV 角色（hurt/hope→xiaoman、strained/crack→yuAn、tense/resolve→chenyu）。有选项时桌面立绘移至左上 9%，移动端无选项时上移至 36%，避免被对话/选项遮挡。
+- 挂点：C1-005/006/007 hurt、C1-008/010 hope、C2-003/004/005 strained、C2-007/008 crack、C2-065 wounded、C2-087 soft、C3-002/004 tense、C3-006/007 resolve。
+- 无 speaker 的旁白/内心节点由 mood 推导 POV 角色（hurt/hope→xiaoman、strained/crack/wounded/soft→yuAn、tense/resolve→chenyu）。有选项时桌面立绘移至左上 9%，移动端无选项时上移至 36%，避免被对话/选项遮挡。
 
 **章节 BGM（V0.4 起 mp3 单格式，ASSET_LIST §15；历史见 §14）**：
 - `public/assets/audio/bgm/{menu,ch1,ch2,ch3}.mp3`：menu 保持 2026-11-27 ambient（40s 循环、626 KB、CC0）；ch1–ch3 为产品负责人提供的 AI 生成完整曲目（ch1 3:30 / ch2 2:17 / ch3 3:04，172–192kbps，单章 3.15–4.33 MiB），`audio.loop` 整曲循环。原 ogg 占位文件与 V0.3 参数化合成版已全部退场；40s 无缝接缝不再适用（如需无缝需重新编排音频）。授权登记见 `docs/ASSET_LIST.md` §15。
@@ -291,6 +292,7 @@ interface NodeVariant {
 - **线索串联（v0.11.7，2026-11-29）**：C2-066 / C3-054 推理面板在指认前须先选两条线索串联（`ReasoningContent.link`，按完整文本匹配、顺序不限）；串对前候选禁用，串错提示并清空选中（不计错、可重试），串对后显示推断句并解锁候选；无 `link` 的推理节点保持「线索展示 + 直接指认」旧行为；390px 线索列表限高内部滚动。
 - **电话堆叠修复（v0.11.8，2026-11-29）**：`.game-bottom--choices` 的静态定位重置组补充 `.phone-call`；桌面与 ≤900px 竖屏新增堆叠尺寸（桌面 `min(420px,84%)`、移动端 92%/420px 上限，`max-height:40vh`，字幕区 `32vh` 内部滚动）。无选项时 `.phone-call` 保持原绝对定位（桌面 bottom 18%、移动端 8%）。
 - **结局画廊图文卡片（v0.11.10，2026-11-30）**：`EndingGallery` 卡片顶部新增 16:9 插画位（`public/assets/endings/e{id}.png`，800×450，`image-rendering: pixelated`）；仅已解锁结局加载插画，未解锁显示虚线占位「？？？」且不请求图片（防剧透、省流量）；加载失败回退占位（`onError` 隐藏图）。桌面两列、≤560px 单列，`.meta-panel` 内部滚动；`EndingScreen`、结局数据与判定未改。
+- **界面清理与补图（v0.11.11，2026-11-30）**：线索面板不再渲染 `factRef`（`EV-xx` 内部编号仅存数据层），C3-041 两个选项文案去掉「（EV-04）/（EV-05）」；新增予安表情差分 `yuan-wounded`（委屈/忍泪）与 `yuan-soft`（释然/浅笑），挂点 C2-065 与 C2-087，`MOOD_CHARACTER` 增加 `wounded/soft → yuAn`；结局画廊已解锁卡片可点击或键盘 Enter/Space 放大（`.gallery-lightbox`，Esc / 背景 / × 关闭，图加载失败显示占位），锁定卡片不可点。
 - **待实现**：群聊玩家发言深度（PRD-TBD-02）、像素字库、证据物小图（ASSET_LIST §11 P2）、分享卡（OG 图）与 meta、C3-009 的专用尾声数据节点（当前出口由标题/结局屏承担）。
 - **引擎设计已预留**：`settlement` 节点类型（章末结算）、`clues` 条件、meta 图鉴、`variants` 条件文本、`price` 价格标签、`deletedMessages` 存档字段。
 
@@ -322,5 +324,6 @@ interface NodeVariant {
 - 2026-11-29 v0.11.6：选择回响 + 结局页「你的回声」。新增 3 处 `variants`：C1-006 `v_xm_stay=1` 在原文末尾追加「群还在列表第一行……」；C2-087 `v_zy_duty=1` 替换为半完成执行文本（`=2` 既有变体未动）；C3-006 `v_did_told=0` 替换为未告知版正文（选项与价格标签未动）。新增 `src/story/endingEcho.ts` 纯函数：10 条优先级映射 + 兜底，`v_cy_act=0` 仅在显式写入时命中（变量缺失走兜底）；`EndingScreen` 在描述与按钮之间渲染 `.ending-card__echo`（定向句 + 固定钩子「同一周，换一种沉默，回声会不同。」），`run.chapter === '3min'` 不显示，3min 漏斗页不变；`screens.css` 新增 `.ending-card__echo / __echo-line / __echo-hook`（弱化色、小字号、分隔线）。未触碰音频/BGM 代码、引擎 chapter 同步、存档格式、结局判定矩阵与 ENDINGS 文案、既有选项/正文/已有 variants、3min 路径。测试 107/107（新增 4 项回声映射用例）；build 成功（JS `index-pwpQ1LwU.js` gzip 117.81 KB、CSS `index-BhyKCVgG.css` gzip 7.35 KB、HTML 0.47 KB）。无头 Chrome + CDP 验证：C1-006 有/无 `v_xm_stay=1`、C2-087 `duty=1/2`、C3-006 `told=0/1` 文案正确且 C3-006 五个选项完整；结局屏 `v_cy_act=3` / `v_zy_duty=2` / 全空（兜底）/ 3min（无回声块、保留短版提示）；390×844 下 `docScrollWidth=clientWidth=390` 无横向滚动，回声块在卡片内。
 - 2026-11-29 v0.11.7：线索串联（指认前先串两条线索）。`ReasoningContent` 新增可选 `link`（`pair`/`prompt`/`successLine`/`wrongFeedback`；`pair` 按完整文本匹配、顺序不限，不使用下标）；`reasoningState` 增加 `picked`/`linked` 与 `toggleReasoningClue`——未满 2 条加入并清空提示、满 2 条命中 pair 则锁定候选、未命中则提示 `link.wrongFeedback` 并清空选中（不计 `wrongPicks`）、已满 2 条替换最早选中、`solved`/`linked` 后冻结；`pickReasoningCandidate` 在 `link && !linked` 时直接返回原状态。`ReasoningPanel` 线索项改为 button（`aria-pressed`、选中高亮），显示引导语与 `successLine`，串联前候选 `disabled` 弱化；`game.css` 新增串联样式与 ≤560px 线索列表 `max-height:34vh` + `overflow-y:auto`。C2-066（3 条线索）与 C3-054（2 条 + EV-08 条件线索不参与 pair）接入定稿文案；C2-006 聊天节点与其他无 link 节点行为不变。未触碰音频/BGM、章节同步、结局回声、存档、结局判定矩阵、现有线索/候选/`wrongFeedback`/`solvedEffects`/goto。测试 115/115（状态机新增 7 项、`link.pair` 数据校验 1 项）；build 成功（JS `index-zksCCMUM.js` gzip 118.30 KB、CSS `index-8UPHzExk.css` gzip 7.47 KB、HTML 0.47 KB）。无头 Chrome + CDP：C2-066 初始候选锁定、错组合提示并清空、锁定态点击无效、两种顺序均串对、指认后进入 C2-067 且 `v_did_ident=1`；C3-054 无 EV-08（2 条）与含 EV-08（3 条）均串对并进入 C3-055；390×844 无横向滚动、线索列表内部滚动生效。
 - 2026-11-30 v0.11.9（资源）：结局插画 V0.4.1 重制。5 张 `public/assets/endings/e1–e5.png` 由旧版教室通用图替换为结局专属构图：E1 冷调空教室+速写本空椅、E2 独坐背影与背对的同学、E3 晨光帆布包与手机、E4 走廊揭海报、E5 道歉墙+坐回座位+鼓掌背影。来源 Qoder ImageGen（原图 1792×1024 保留本地 `vibe_images/`、未入库），Pillow 统一 800×450、256 色量化，合计 930,157 bytes（146–205 KB/张）。浏览器验证五张均 200 且 800×450；代码零改动，测试 115/115 不变。注：结局画廊图文接入另记 v0.11.10。
+- 2026-11-30 v0.11.11：界面清理与补图。① 玩家可见的 `EV-xx` 内部编号移除：`CluePanel` 不再渲染 `clue.factRef`，C3-041 选项文案去掉「（EV-04）/（EV-05）」（数据层 `factRef`/`clues` 与测试不变）。② 予安新增两张表情差分：`yuan-wounded`（委屈/忍泪，挂 C2-065 转学传闻夜）与 `yuan-soft`（释然/浅笑，挂 C2-087 担责执行后），`MOOD_CHARACTER` 增加 `wounded/soft → yuAn`；图生图自 `yuan.png`，384×512、128 色量化（119 KB / 122 KB）。③ 结局画廊已解锁卡片点击放大：`EndingGallery` 增加 `.gallery-lightbox`（大图 + 名称 + 描述，Esc / 点背景 / × 关闭，锁定卡不可点，放大图加载失败回退占位），卡片具备 `role=button`/`tabIndex` 与 Enter/Space。验证：`npm test` 115/115；build 成功；浏览器实测 C2-065 显示 `yuan-wounded.png`、C2-087 显示 `yuan-soft.png`、线索面板无 `EV-`、C3-041 四项无 `EV-`、画廊 E4 点击放大 `e4.png` 且 Esc 关闭、画廊保持打开。
 - 2026-11-30 v0.11.10：结局画廊图文卡片。`EndingGallery` 每张卡片顶部新增 `.gallery-card__art` 插画位（16:9、`object-fit: cover`、`image-rendering: pixelated`），已解锁卡按结局 id 加载同名 `public/assets/endings/e{id}.png`（复用 V0.4.1 重制的 5 张 800×450 插画，不改文件名、不改资产）；未解锁卡不加载图片，显示虚线占位「？？？」与既有「尚未抵达的落点。」；图片加载失败回退占位。`screens.css` 新增插画/占位样式，桌面两列、≤560px 单列，`.meta-panel` 保持内部滚动。`EndingScreen`、`ENDINGS` 文案/判定、存档结构未改。浏览器验证（无头 Chrome + CDP，meta 注入）：5/5 解锁时五张图全部加载且 `naturalWidth×Height = 800×450`、src 依次为 e1–e5，E1–E5 名称/描述正确；2/5 解锁（E1/E5）时其余 3 张为占位且不发图片请求；结局屏「结局画廊」入口同样正常（进入结局自动补记 E2 后显示 2/5）；390×844 单列、无横向滚动、面板内部滚动（737/1663）。测试 115/115 不变；build 成功（JS `index-C8GbkBW1.js` gzip 118.42 KB、CSS `index-we2z9hQy.css` gzip 7.55 KB、HTML 0.47 KB）。
 - 2026-11-29 v0.11.8：修复 C2-003「晓芸电话 · 11/27 20:50」有 3 个选项时通话面板压住选项。根因：`.game-bottom--choices` 只重置了 `.dialogue-box / .phone-chat / .choice-list` 的绝对定位，漏掉 `.phone-call`（仍 `position:absolute; bottom:18%`，移动端 8%）。修复：把 `.phone-call` 加入静态定位重置组（`position:static; left/right/bottom:auto; transform:none`）；桌面新增 `.game-bottom--choices > .phone-call`（`width:min(420px,84%)`、flex column、`max-height:40vh`）与 `__body`（`flex:1 1 auto; min-height:0; max-height:32vh`），≤900px 竖屏同样处理（宽度沿用该块 92% / `max-width:420px`）。仅改 `src/styles/game.css`；`PhoneCall.tsx`、文案、逻辑、音频/BGM、引擎、存档均未动；无选项电话节点保持原绝对定位（当前剧本仅 C2-003 一个 call 节点且带选项）。测试 115/115 不变；build 成功（JS `index-D3czovDw.js` gzip 118.30 KB、CSS `index-BuWGdRYc.css` gzip 7.50 KB、HTML 0.47 KB）。无头 Chrome + CDP：1440×900 call bottom 577.6 / choice-list top 589.6（gap 12px，不重叠），3 个选项完整可见且 O1/O2/O3 分别进入 C2-031/032/033 并写入 `v_zy_compound` 0/1/2；390×844 call bottom 636.7 / list top 646.7（gap 10px），电话面板 358.8px（92%）、无横向滚动；运行时加长字幕后字幕区 `clientHeight 265 / scrollHeight 640`、内部滚动生效且选项未被挤压、call 高度维持 40vh 上限。

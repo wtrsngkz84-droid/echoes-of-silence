@@ -234,6 +234,12 @@
 
 .gallery-card--open {
   border-color: var(--accent);
+  cursor: zoom-in;
+}
+
+.gallery-card--open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .gallery-card__art {
@@ -284,6 +290,75 @@
   font-size: 12px;
   line-height: 1.6;
   color: var(--ink-dim);
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 4, 12, 0.92);
+}
+
+.gallery-lightbox__panel {
+  position: relative;
+  width: min(960px, 94%);
+  max-height: 94vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: #14141f;
+  border: 3px solid var(--panel-edge);
+  box-shadow: 0 10px 0 var(--panel-edge);
+}
+
+.gallery-lightbox__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border: 2px solid var(--panel-edge);
+}
+
+.gallery-lightbox__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  font-size: 13px;
+  color: var(--ink-faint);
+  border: 2px dashed var(--panel-edge);
+}
+
+.gallery-lightbox__name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.gallery-lightbox__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-dim);
+}
+
+.gallery-lightbox__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  color: var(--ink);
+  background: #242440;
+  border: 2px solid var(--panel-edge);
 }
 
 .review-section {

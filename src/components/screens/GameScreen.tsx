@@ -44,6 +44,8 @@ const MOOD_CHARACTER: Record<string, string> = {
   hope: 'xiaoman',
   strained: 'yuAn',
   crack: 'yuAn',
+  wounded: 'yuAn',
+  soft: 'yuAn',
   tense: 'chenyu',
   resolve: 'chenyu',
 };

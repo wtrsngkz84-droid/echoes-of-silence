@@ -444,14 +444,14 @@ export const CH3_NODES: StoryNode[] = [
       },
       {
         id: 'C3-041-O3',
-        text: '出示照片（EV-04）：老街、时间水印、她走访记录的那天',
+        text: '出示照片：老街、时间水印、她走访记录的那天',
         hint: '这些照片，还有用',
         effects: { v_cy_reveal: 2, v_cy_trust: 2 },
         goto: 'C3-044',
       },
       {
         id: 'C3-041-O4',
-        text: '说出办公室旁听（EV-05）：「那天……办公室门口。我都听到了。」',
+        text: '说出办公室旁听：「那天……办公室门口。我都听到了。」',
         hint: '「你怎么，不早说。」',
         effects: { v_cy_reveal: 3, v_cy_trust: 2 },
         goto: 'C3-045',

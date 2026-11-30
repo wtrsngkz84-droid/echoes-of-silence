@@ -686,6 +686,7 @@ export const CH2_NODES: StoryNode[] = [
   },
   {
     id: 'C2-065',
+    portraitMood: 'wounded',
     chapter: 'ch2',
     kind: 'narration',
     scene: 'classroom-cold',
@@ -1083,6 +1084,7 @@ export const CH2_NODES: StoryNode[] = [
   },
   {
     id: 'C2-087',
+    portraitMood: 'soft',
     chapter: 'ch2',
     kind: 'narration',
     scene: 'home-night',

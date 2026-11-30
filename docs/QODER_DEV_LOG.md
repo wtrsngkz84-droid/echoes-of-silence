@@ -29,6 +29,21 @@
 - 下一步及接手角色：并入 11-30 发布窗口（如需发布另行执行）。
 - 提交 / PR 链接：本条与代码、文档作为单条提交推送 main；哈希以仓库 Git 历史为准。
 
+## 2026-11-30 — 界面试玩反馈：去 EV 编号 + 予安表情两张 + 画廊放大（v0.11.11）（Qoder 直接执行）
+
+- 执行角色 / 负责人：Qoder（产品负责人试玩截图反馈）。
+- 起始分支与基线提交：main @ `e4f7c04`（画廊图文卡，115/115）。
+- 任务目标：① 玩家界面里的 `EV-xx` 内部编号全部去掉（"自己知道就行"）；② 补周予安两张表情画像；③ 结局画廊卡片点开可放大。
+- 变更：
+  - `src/components/clue/CluePanel.tsx`：不再渲染 `clue.factRef`（EV 编号留在数据层）；`src/styles/game.css` 删除 `.clue-item__fact`。
+  - `src/story/ch3.ts`：C3-041 两个选项去掉「（EV-04）/（EV-05）」字样，其余文案不变。
+  - `public/assets/characters/yuan-wounded.png`（委屈/忍泪）与 `yuan-soft.png`（释然/浅笑）：Qoder ImageGen 以 `yuan.png` 图生图，384×512、128 色量化（119 KB / 122 KB）；`GameScreen` 的 `MOOD_CHARACTER` 增加 `wounded/soft → yuAn`；挂点 C2-065（wounded）与 C2-087（soft）。
+  - `src/components/screens/EndingGallery.tsx` + `screens.css`：已解锁卡片可点击/Enter/Space 打开 `.gallery-lightbox`（大图 + 名称 + 描述；Esc、点背景、× 关闭；放大图加载失败占位；锁定卡不可点）。
+  - 文档：ASSET_LIST §9、TECHNICAL v0.11.11、README。
+- 验证：`npm test` 115/115；`npm run build` 成功；浏览器实测 C2-065 → `yuan-wounded.png`、C2-087 → `yuan-soft.png`、线索面板无 `EV-`、C3-041 四项选项无 `EV-`、画廊 E4 点击放大 `e4.png` 且 Esc 关闭后画廊仍在。
+- 未解决问题：两张表情为 AI 图生图，脸部一致性需产品负责人目检；如不满意可局部重生成。
+- 提交：单条提交推 main（署名属主一次性参数），由产品负责人推送。
+
 ## 2026-11-30 — 结局插画 V0.4.1：五张结局专属构图（Qoder 直接执行）
 
 - 执行角色 / 负责人：Qoder（产品负责人要求「更能体现结局」的插画）。

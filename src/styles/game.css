@@ -1540,11 +1540,6 @@
   color: var(--accent);
 }
 
-.clue-item__fact {
-  font-size: 11px;
-  color: var(--ink-faint);
-}
-
 .clue-item__desc {
   margin-top: 6px;
   font-size: 13px;
