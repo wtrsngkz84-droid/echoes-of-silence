@@ -65,6 +65,7 @@ type SessionAction =
   | { type: 'OPEN_CLUES' }
   | { type: 'CLOSE_CLUES' }
   | { type: 'DISMISS_CLUE' }
+  | { type: 'SYNC_PERSISTENCE' }
   | { type: 'BACK_TO_TITLE' };
 
 const initialState: SessionState = {
@@ -248,8 +249,17 @@ function reducer(state: SessionState, action: SessionAction): SessionState {
       return { ...state, cluePanelOpen: false };
     case 'DISMISS_CLUE':
       return { ...state, pendingClue: null };
+    case 'SYNC_PERSISTENCE':
+      return { ...state, hasSave: hasRun(), meta: loadMeta() };
     case 'BACK_TO_TITLE':
-      return { ...state, screen: 'title', menuOpen: false, cluePanelOpen: false };
+      return {
+        ...state,
+        screen: 'title',
+        menuOpen: false,
+        cluePanelOpen: false,
+        hasSave: hasRun(),
+        meta: loadMeta(),
+      };
     default:
       return state;
   }
@@ -290,6 +300,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       continueRun: () => {
         const run = loadRun();
         if (run) dispatch({ type: 'CONTINUE_RUN', run });
+        else dispatch({ type: 'SYNC_PERSISTENCE' });
       },
       advance: () => dispatch({ type: 'ADVANCE' }),
       choose: (optionId) => dispatch({ type: 'CHOOSE', optionId }),
