@@ -1,6 +1,6 @@
 # TECHNICAL — 《沉默的回声》技术架构说明
 
-> 维护人：开发 / 技术负责人。版本：v0.11.13。日期：2026-11-30。
+> 维护人：开发 / 技术负责人。版本：v0.11.14。日期：2026-11-30。
 > 本文件描述实际实现的架构、数据接口、状态变量、存档方案与验证方式。
 > 重大架构变更必须更新本文件并在 docs/QODER_DEV_LOG.md 留痕。
 > v0.2：对齐 P-014（GAMEPLAY_DESIGN §7.1 五结局判定矩阵 + v_* 数值变量 + EV 证据编号）。
@@ -30,6 +30,7 @@
 > v0.11.11：界面清理与补图——线索面板与 C3-041 选项不再显示 `EV-xx` 内部编号；新增予安 `wounded`（委屈）与 `soft`（释然）两张表情差分（C2-065 / C2-087）；结局画廊已解锁卡片可点击放大（lightbox，Esc / 点背景关闭）。
 > v0.11.12：EV 编号收尾——章节回顾证据图鉴去掉 `EV-xx` 前缀；C1-087 / C1-105 旁白按产品定稿改写（去掉 EV 编号与未实现的图标演出说明），STORY_SCRIPT 同步。
 > v0.11.13：结局编号清理——章节回顾「结局」改为显示结局名称（如「已见：沉默的代价 / 责任的重量」），结局画廊卡片不再显示 E1–E5 编号。
+> v0.11.14：试玩评审修复——打字演出看过后可点击跳过（`eos.typing.seen.<nodeId>`）；标题「继续游戏」无存档时给出 tooltip；C3-006 六个价签改功能性文案；C2-081-O3 hint 修正；3min 顶栏加「体验模式 · 独立存档」角标。
 
 ## 1. 技术栈与运行方式
 
@@ -258,7 +259,7 @@ interface NodeVariant {
 ## 6. 校验与测试
 
 - `validateStory`：正式剧本入库前必须通过（error 阻断：goto 断裂/缺 text/messages/speaker/线索不存在/章节起点缺失/screenshot 消息缺截图内容/typing 缺 draft 或 final/floodFrom 越界；warning：节点 id 命名偏离三位约定/autoFlood 用在非 chat 节点）。开发模式在控制台输出。
-- 单元测试 **115 项**：条件求值（真值/取反/组合/线索/**v_* 数值比较语法**）、结局判定（E1–E5 各命中分支 + **128 组合表驱动枚举**与 §7.1 独立重述逐一比对）、节点推进（effects/线索去重/选项拦截/聊天过滤/截图内容校验/**条件文本变体**）、**自动上涌状态机**、**截图查看器状态**、**推理指认状态机（错误可重试/正确锁定）**、**担责清单两档（全选 2/部分 1）**、存档（单槽位覆盖/通关失效/损坏 JSON/静默失败/**旧档 deletedMessages 兼容**/**`eos_3min_v1` 与完整版隔离**）、**第一/二/三章 §5 关键原文逐字包含**、**C1/C2 摘要渲染**、**第一、二、三章各四条章级路径终态变量**、**C2-005 四变体 × 留群跨章渲染**、**FR-13 S1–S5 三条路径（默认 E5 / 沉默 E1 / 四选均可进入 S2）**、**FR-13 真人走查回归（S1 四选项独立后果节点、S2 全量错误反馈、S3 场景说明、S4 标题去重）**、**身份提示审计（C1-063/C2-083 打字标签、C2-004 裁剪头注与全量反馈、C3-021 场景说明、C3-007 座位副行）**、**神态差分挂点表（ASSET_LIST §9）**、**BGM 章节映射（标题/结局/三章/3min S1–S5）**、**结局回声映射（10 条优先级/显式 0 与缺失区分/兜底）**、**推理线索串联（顺序无关命中/错组合清空/第三次替换/锁定候选/冻结）与 `link.pair` 逐字数据校验**、**选项 hint 不含内部变量/文档编号**。
+- 单元测试 **118 项**：条件求值（真值/取反/组合/线索/**v_* 数值比较语法**）、结局判定（E1–E5 各命中分支 + **128 组合表驱动枚举**与 §7.1 独立重述逐一比对）、节点推进（effects/线索去重/选项拦截/聊天过滤/截图内容校验/**条件文本变体**）、**自动上涌状态机**、**截图查看器状态**、**推理指认状态机（错误可重试/正确锁定）**、**担责清单两档（全选 2/部分 1）**、存档（单槽位覆盖/通关失效/损坏 JSON/静默失败/**旧档 deletedMessages 兼容**/**`eos_3min_v1` 与完整版隔离**）、**第一/二/三章 §5 关键原文逐字包含**、**C1/C2 摘要渲染**、**第一、二、三章各四条章级路径终态变量**、**C2-005 四变体 × 留群跨章渲染**、**FR-13 S1–S5 三条路径（默认 E5 / 沉默 E1 / 四选均可进入 S2）**、**FR-13 真人走查回归（S1 四选项独立后果节点、S2 全量错误反馈、S3 场景说明、S4 标题去重）**、**身份提示审计（C1-063/C2-083 打字标签、C2-004 裁剪头注与全量反馈、C3-021 场景说明、C3-007 座位副行）**、**神态差分挂点表（ASSET_LIST §9）**、**BGM 章节映射（标题/结局/三章/3min S1–S5）**、**结局回声映射（10 条优先级/显式 0 与缺失区分/兜底）**、**推理线索串联（顺序无关命中/错组合清空/第三次替换/锁定候选/冻结）与 `link.pair` 逐字数据校验**、**打字演出已见标记（节点键/节点隔离/存储异常回退）**、**选项 hint 不含内部变量/文档编号**。
 - 浏览器实测（2026-11-16，STORY_SCRIPT V0.1 入库后，应用内浏览器 + 存档注入分段）：
   - 默认线：`v_xm_help=3`、`v_xm_variant=0`、`v_xm_stay=0`、`v_xm_read_zhou=1`、`v_mom_alert=0`、`v_xm_openness=1`、`v_xm_ask_cy=1`；摘要含「妈妈知道了全部」「她敲了办公室的门。李老师收下了全部材料。」
   - 沉默线：`v_xm_help=0`、`v_xm_variant=3`、`v_xm_stay=1`、`v_xm_openness=0`；摘要含「她留在群里，一句话也没有说」「十二天，她把所有东西都收在帆布包里，没有交出去。」
@@ -297,6 +298,7 @@ interface NodeVariant {
 - **界面清理与补图（v0.11.11，2026-11-30）**：线索面板不再渲染 `factRef`（`EV-xx` 内部编号仅存数据层），C3-041 两个选项文案去掉「（EV-04）/（EV-05）」；新增予安表情差分 `yuan-wounded`（委屈/忍泪）与 `yuan-soft`（释然/浅笑），挂点 C2-065 与 C2-087，`MOOD_CHARACTER` 增加 `wounded/soft → yuAn`；结局画廊已解锁卡片可点击或键盘 Enter/Space 放大（`.gallery-lightbox`，Esc / 背景 / × 关闭，图加载失败显示占位），锁定卡片不可点。
 - **EV 编号收尾（v0.11.12，2026-11-30）**：章节回顾「证据图鉴」只显示证据名称；C1-087 旁白改为「往下滚……像一道撕开的断口」，C1-105 删除未实现的「证据物图标浮起」演出括号（保留叙述与「小满：……」两行）。玩家可见文本不再出现 `EV-xx`；数据层 `factRefs/clueId/clues` 保留。
 - **结局编号清理（v0.11.13，2026-11-30）**：章节回顾「结局」由 `endingsSeen.join(' / ')` 改为按 `ENDINGS[id].name` 显示结局名称（未知回退原 id）；结局画廊卡片移除 `gallery-card__id`（E1–E5 编号），仅保留插画、名称与描述。数据层 `endingsSeen` 仍存 E 编号。
+- **试玩评审修复（v0.11.14，2026-11-30）**：typing 节点首遍强制完整演出，完成后写 `localStorage['eos.typing.seen.<nodeId>']='1'`（不入存档 schema）；再次进入同一节点提示「点击跳过」，点击/空格/回车直接跳到 `final` 并触发 `onDone`，刷新后权限仍在。标题「继续游戏」无存档时用 `<span title>` 解释（结局后 / 无存档两种文案），有存档正常可点。C3-006 六个选项价签改为功能性代价（O6 新增价签）；C2-081-O3 hint 改为「班里现在都怎么说」。`run.chapter === '3min'` 顶栏新增「体验模式 · 独立存档」角标，正式章节不显示。
 - **待实现**：群聊玩家发言深度（PRD-TBD-02）、像素字库、证据物小图（ASSET_LIST §11 P2）、分享卡（OG 图）与 meta、C3-009 的专用尾声数据节点（当前出口由标题/结局屏承担）。
 - **引擎设计已预留**：`settlement` 节点类型（章末结算）、`clues` 条件、meta 图鉴、`variants` 条件文本、`price` 价格标签、`deletedMessages` 存档字段。
 
@@ -333,3 +335,4 @@ interface NodeVariant {
 - 2026-11-30 v0.11.12：EV 编号收尾（产品定稿）。① `ChapterReview` 证据图鉴去掉 `EV-xx · ` 前缀，仅显示 `CLUES[id].name`（未知仍回退「未知证据」）。② C1-087 旁白改为「她把手机递过去。陈屿接过手机，往下滚：20:31 → 20:33 → 20:36 → 20:58。中间缺掉的那一段，像一道撕开的断口。」；C1-105 删除未实现且含 EV 编号的「演出」括号，保留「周末傍晚……纸条。」与「小满：「妈。学校里的事，我说给你听。」」两行。③ `docs/STORY_SCRIPT.md` 第 460 / 514 行按产品定稿同步。数据层 `factRefs/clueId/clues` 未动；无逻辑/存档/音频改动。验证：`grep` 在 `src/components` 与 story `text:` 字段中无 `EV-[0-9]`（剩余均为数据层引用与注释）；`npm test` 115/115；build 成功（JS `index-CXnJRQP9.js` gzip 118.62 KB、CSS `index-CWMsx7ts.css` gzip 7.66 KB、HTML 0.47 KB）；无头 Chrome + CDP：章节回顾证据图鉴仅显示「完整的私聊记录 / 老街走访照片」且无 `EV-`，C1-087 / C1-105 新文案正常显示且 `white-space: pre-wrap` 保留换行。
 - 2026-11-30 v0.11.10：结局画廊图文卡片。`EndingGallery` 每张卡片顶部新增 `.gallery-card__art` 插画位（16:9、`object-fit: cover`、`image-rendering: pixelated`），已解锁卡按结局 id 加载同名 `public/assets/endings/e{id}.png`（复用 V0.4.1 重制的 5 张 800×450 插画，不改文件名、不改资产）；未解锁卡不加载图片，显示虚线占位「？？？」与既有「尚未抵达的落点。」；图片加载失败回退占位。`screens.css` 新增插画/占位样式，桌面两列、≤560px 单列，`.meta-panel` 保持内部滚动。`EndingScreen`、`ENDINGS` 文案/判定、存档结构未改。浏览器验证（无头 Chrome + CDP，meta 注入）：5/5 解锁时五张图全部加载且 `naturalWidth×Height = 800×450`、src 依次为 e1–e5，E1–E5 名称/描述正确；2/5 解锁（E1/E5）时其余 3 张为占位且不发图片请求；结局屏「结局画廊」入口同样正常（进入结局自动补记 E2 后显示 2/5）；390×844 单列、无横向滚动、面板内部滚动（737/1663）。测试 115/115 不变；build 成功（JS `index-C8GbkBW1.js` gzip 118.42 KB、CSS `index-we2z9hQy.css` gzip 7.55 KB、HTML 0.47 KB）。
 - 2026-11-29 v0.11.8：修复 C2-003「晓芸电话 · 11/27 20:50」有 3 个选项时通话面板压住选项。根因：`.game-bottom--choices` 只重置了 `.dialogue-box / .phone-chat / .choice-list` 的绝对定位，漏掉 `.phone-call`（仍 `position:absolute; bottom:18%`，移动端 8%）。修复：把 `.phone-call` 加入静态定位重置组（`position:static; left/right/bottom:auto; transform:none`）；桌面新增 `.game-bottom--choices > .phone-call`（`width:min(420px,84%)`、flex column、`max-height:40vh`）与 `__body`（`flex:1 1 auto; min-height:0; max-height:32vh`），≤900px 竖屏同样处理（宽度沿用该块 92% / `max-width:420px`）。仅改 `src/styles/game.css`；`PhoneCall.tsx`、文案、逻辑、音频/BGM、引擎、存档均未动；无选项电话节点保持原绝对定位（当前剧本仅 C2-003 一个 call 节点且带选项）。测试 115/115 不变；build 成功（JS `index-D3czovDw.js` gzip 118.30 KB、CSS `index-BuWGdRYc.css` gzip 7.50 KB、HTML 0.47 KB）。无头 Chrome + CDP：1440×900 call bottom 577.6 / choice-list top 589.6（gap 12px，不重叠），3 个选项完整可见且 O1/O2/O3 分别进入 C2-031/032/033 并写入 `v_zy_compound` 0/1/2；390×844 call bottom 636.7 / list top 646.7（gap 10px），电话面板 358.8px（92%）、无横向滚动；运行时加长字幕后字幕区 `clientHeight 265 / scrollHeight 640`、内部滚动生效且选项未被挤压、call 高度维持 40vh 上限。
+- 2026-11-30 v0.11.14：试玩评审修复（范围 1–5）。① typing：首遍强制完整演出（点击无效），完成后由 `GameScreen` 写 `localStorage['eos.typing.seen.<nodeId>']='1'`（不写入存档 schema）；再次进入同一节点 `skippable=true`，提示「点击跳过」，点击/空格/回车通过 `skipSignal` 让 `TypingDelete` 直接 `setPhase('final')` 并触发 `onDone`（刷新后仍有效）。② `TitleScreen`「继续游戏」无存档时以 `<span title>` 包裹禁用按钮：`firstRunCompleted` →「结局后没有进行中的存档」，否则「还没有进行中的存档」；有存档时正常可点、无 tooltip。③ `C3-006` 六个价签改为功能性代价（O6 新增「行动窗口关闭；等于不行动」）。④ `C2-081-O3` hint 改为「班里现在都怎么说」。⑤ `GameScreen` 顶栏在 `run.chapter==='3min'` 时增加「体验模式 · 独立存档」角标（`game.css` 新增 `.game-topbar__badge`，≤560px 缩字号）。新增 `typingSeen.ts` 纯标记模块与 3 项单测（118/118）；build 成功（JS `index-DQqdUell.js` gzip 118.93 KB、CSS `index-H-eDG0br.css` gzip 7.72 KB、HTML 0.47 KB）。无头 Chrome + CDP：C1-063 首遍连点无效、约 4.6s 完整演出后写入 seen；刷新重进提示「点击跳过」，点击立即定格（final 为空）并可推进到 C1-064；标题三种状态 tooltip 与可用性正确；C3-006 六条价签逐条匹配，390 列表内部滚动（405/463）无横向溢出；C2-081-O3 hint 正确；3min 角标在 1440/768/390 均显示且不与「线索 / 菜单」重叠、无横向溢出，正式章节无角标。注：当前剧本 3min 路径无 typing 节点，跳过机制按 nodeId 通用。

@@ -70,6 +70,14 @@
   text-align: center;
 }
 
+.title-screen__continue {
+  display: flex;
+}
+
+.title-screen__continue .pixel-btn {
+  flex: 1;
+}
+
 .title-screen__foot {
   display: flex;
   flex-direction: column;

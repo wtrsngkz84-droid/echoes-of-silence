@@ -994,7 +994,7 @@ export const CH2_NODES: StoryNode[] = [
       {
         id: 'C2-081-O3',
         text: '找罗一鸣问问班里现在怎么说',
-        hint: '班会上说吧',
+        hint: '班里现在都怎么说',
         requires: { none: ['v_did_luo'] },
         effects: { v_did_luo: 1 },
         goto: 'C2-085',

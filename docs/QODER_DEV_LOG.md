@@ -3,6 +3,39 @@
 > 本文件记录真实工作状态，供两位成员的 Qoder 在新会话恢复上下文。  
 > 记录“已经做了什么、验证了什么、还差什么”；计划不等于完成，未运行不等于通过。
 
+## 2026-11-30 — 试玩评审修复（v0.11.14）（开发负责人）
+
+- 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
+- 起始分支与基线提交：main @ `ba39df7`（v0.11.13，115/115）。
+- 任务目标与关联需求：试玩评审范围 1–5——typing 看过后可跳过、结局后继续按钮解释、C3-006 价签功能化、C2-081-O3 hint 修正、3min 角标。明确不做：群聊 2×（已存在）、首遍不可跳过（设计红线）、BGM 默认开启（环境限制）。
+- 变更文件及原因：
+  - `src/components/dialogue/typingSeen.ts`（新增）：`eos.typing.seen.<nodeId>` 的读写（localStorage，不入存档 schema；存储异常静默退化）。
+  - `src/components/dialogue/TypingDelete.tsx`：新增 `skippable` / `skipSignal`；跳过信号变化时 `setPhase('final')` + `setCount(final.length)`；提示在未完成时按 skippable 显示「点击跳过」或「正在输入…」。
+  - `src/components/screens/GameScreen.tsx`：typing 未完成且已见时点击递增 `skipSignal`；完成后写已见标记；顶栏 `run.chapter === '3min'` 增加角标。
+  - `src/components/screens/TitleScreen.tsx`：无存档时用 `<span title>` 包裹禁用「继续游戏」（结局后 / 无存档两种提示）；有存档时正常可点、无 tooltip。
+  - `src/styles/screens.css`：`.title-screen__continue` 包裹布局（按钮仍占满整行）。
+  - `src/styles/game.css`：新增 `.game-topbar__badge`（≤560px 缩字号）。
+  - `src/story/ch3.ts` C3-006：六个价签按定稿替换（O6 新增「行动窗口关闭；等于不行动」）。
+  - `src/story/ch2.ts` C2-081-O3：hint「班会上说吧」→「班里现在都怎么说」。
+  - `src/components/dialogue/typingSeen.test.ts`（新增）：3 项单测。
+  - 文档：TECHNICAL v0.11.14、本日志；STORY_SCRIPT 未动（价签为 UI、hint 不同步）。
+  - 未动：BGM/音频、flood 状态机与按钮、推理/线索串联、存档 schema、结局判定与画廊。
+- 验证方法、命令或游玩步骤：
+  - `npx vitest run` → 118/118（15 文件）。
+  - `npm run build` → tsc + vite 成功（JS `index-DQqdUell.js` gzip 118.93 KB、CSS `index-H-eDG0br.css` gzip 7.72 KB、HTML 0.47 KB）。
+  - 无头 Chrome + CDP：
+    - C1-063 首遍：`phase=typing`、提示「正在输入…」，快速点击 3 次无效（仍 typing）；约 4.6s 完整演出后 `phase=final` 且 `eos.typing.seen.C1-063='1'`；刷新重进提示「点击跳过」，单击立即 `phase=final`（final 为空），再次点击进入 C1-064。
+    - 标题：「结局后无存档」→ 禁用且 title「结局后没有进行中的存档」；「无存档」→ title「还没有进行中的存档」；有存档 → 可点且无包裹/tooltip。
+    - C3-006：六个价签逐条匹配定稿；390×844 选项列表内部滚动（405/463）、无横向溢出。
+    - C2-081-O3：hint 显示「班里现在都怎么说」。
+    - 3min：顶栏角标「体验模式 · 独立存档」在 1440/768/390 均显示，与「线索 / 菜单」无重叠、无横向溢出；正式章节不显示。当前剧本 3min 路径无 typing 节点（机制按 nodeId 通用）。
+- 实际结果：通过。
+- 发布状态：本任务未要求发布，未重新部署；公网仍为 v0.11.3 旧构建。
+- 未解决问题、风险与依赖：O2 价签按本轮定稿文本「无公共风险；证据会进入班会记录」替换（原「…证据经他手会进…」）；如产品希望保留原文可回退。
+- 新决策编号或待确认提案：无。
+- 下一步及接手角色：并入发布窗口（如需发布另行执行）。
+- 提交 / PR 链接：本条与代码、文档作为单条提交推送 main；哈希以仓库 Git 历史为准。
+
 ## 2026-11-30 — EV 编号收尾（v0.11.12）（开发负责人）
 
 - 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。

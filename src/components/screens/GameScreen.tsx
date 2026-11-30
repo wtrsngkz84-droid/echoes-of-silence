@@ -23,6 +23,7 @@ import { DutyChecklist } from '../dialogue/DutyChecklist';
 import { MessageComposer } from '../chat/MessageComposer';
 import { ReasoningPanel } from '../dialogue/ReasoningPanel';
 import { TypingDelete } from '../dialogue/TypingDelete';
+import { hasSeenTyping, markTypingSeen } from '../dialogue/typingSeen';
 import { ChapterSummary } from './ChapterSummary';
 import { CluePanel } from '../clue/CluePanel';
 import { ClueToast } from '../clue/ClueToast';
@@ -63,6 +64,7 @@ export function GameScreen() {
   const typer = useTypewriter(nodeText);
   const [viewerContent, setViewerContent] = useState<ScreenshotContent | null>(null);
   const [typingDone, setTypingDone] = useState(false);
+  const [skipSignal, setSkipSignal] = useState(0);
 
   useEffect(() => {
     setViewerContent(null);
@@ -101,7 +103,10 @@ export function GameScreen() {
       return;
     }
     if (node.kind === 'typing') {
-      if (!typingDone) return;
+      if (!typingDone) {
+        if (hasSeenTyping(run.currentNodeId)) setSkipSignal((current) => current + 1);
+        return;
+      }
       if (options.length === 0 && canAdvance(run, node)) {
         game.advance();
       }
@@ -176,6 +181,9 @@ export function GameScreen() {
       <header className="game-topbar">
         <div className="game-topbar__title">
           <span>{CHAPTER_NAMES[run.chapter]}</span>
+          {run.chapter === '3min' && (
+            <span className="game-topbar__badge">体验模式 · 独立存档</span>
+          )}
         </div>
         <div className="game-topbar__actions">
           <button
@@ -233,7 +241,15 @@ export function GameScreen() {
         ) : node.kind === 'checklist' && node.checklist ? (
           <DutyChecklist content={node.checklist} onSubmit={game.submitChecklist} />
         ) : node.kind === 'typing' && node.typing ? (
-          <TypingDelete effect={node.typing} onDone={() => setTypingDone(true)} />
+          <TypingDelete
+            effect={node.typing}
+            skippable={hasSeenTyping(run.currentNodeId)}
+            skipSignal={skipSignal}
+            onDone={() => {
+              markTypingSeen(run.currentNodeId);
+              setTypingDone(true);
+            }}
+          />
         ) : node.kind === 'summary' ? (
           <ChapterSummary run={run} onContinue={game.advance} />
         ) : (

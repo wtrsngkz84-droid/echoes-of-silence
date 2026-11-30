@@ -48,9 +48,22 @@ export function TitleScreen() {
         <PixelButton variant="accent" onClick={startNew}>
           开始游戏
         </PixelButton>
-        <PixelButton disabled={!state.hasSave} onClick={continueRun}>
-          继续游戏
-        </PixelButton>
+        {state.hasSave ? (
+          <PixelButton onClick={continueRun}>继续游戏</PixelButton>
+        ) : (
+          <span
+            className="title-screen__continue"
+            title={
+              state.meta.firstRunCompleted
+                ? '结局后没有进行中的存档'
+                : '还没有进行中的存档'
+            }
+          >
+            <PixelButton disabled onClick={continueRun}>
+              继续游戏
+            </PixelButton>
+          </span>
+        )}
         <PixelButton onClick={() => openWarning('3min')}>3 分钟体验</PixelButton>
       </div>
 
