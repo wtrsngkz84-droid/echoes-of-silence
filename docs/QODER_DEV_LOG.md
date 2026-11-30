@@ -3,6 +3,15 @@
 > 本文件记录真实工作状态，供两位成员的 Qoder 在新会话恢复上下文。  
 > 记录“已经做了什么、验证了什么、还差什么”；计划不等于完成，未运行不等于通过。
 
+## 2026-11-30 — 公网发布 v0.11.16（开发负责人）
+
+- 起始分支与基线提交：main @ `28c293c`（v0.11.16）。
+- 发布动作：Qoder Sites `prepare_site` → `publish_site` → `show_publish_confirmation`；actionId `02e61707-c97b-4fd0-b6b0-1f109f0e7036`，deploymentId `01a22b85-522c-7a97-a5f1-a5dca1111130`，releaseId `01a22b85-cedd-7057-af38-a2bbf7b2aa23`。
+- 产物：JS `index-FghVAUox.js` gzip 118.95 KB、CSS `index-BJxNQQy5.css` gzip 7.74 KB、HTML 0.47 KB。
+- 公网校验：站点 200；首页引用 `assets/index-FghVAUox.js` / `assets/index-BJxNQQy5.css`；公网 SHA256 与本地 `dist` 一致（`83ab94d9…` / `2e8800ef…`）。
+- 内容：标题屏存档状态防呆（清档后「继续游戏」自动置灰并恢复章节入口；返回标题时重读存档状态）。
+- 访问范围未变（公开）；描述文件由 Sites 工具写回并随本条提交。
+
 ## 2026-11-30 — 标题屏存档状态防呆（v0.11.16）（开发负责人）
 
 - 执行角色 / 负责人：开发 / 技术负责人（本人 Qoder）。
