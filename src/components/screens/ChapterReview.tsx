@@ -50,9 +50,7 @@ export function ChapterReview({ open, onClose }: ChapterReviewProps) {
           <div className="review-label">证据图鉴</div>
           <ul className="review-list">
             {state.meta.clueLog.map((id) => (
-              <li key={id}>
-                {id} · {CLUES[id]?.name ?? '未知证据'}
-              </li>
+              <li key={id}>{CLUES[id]?.name ?? '未知证据'}</li>
             ))}
             {state.meta.clueLog.length === 0 && <li>尚未收集证据。</li>}
           </ul>
