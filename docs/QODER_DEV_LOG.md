@@ -53,6 +53,18 @@
 - 下一步及接手角色：并入 11-30 发布窗口（如需发布另行执行）。
 - 提交 / PR 链接：本条与代码、文档作为单条提交推送 main；哈希以仓库 Git 历史为准。
 
+## 2026-11-30 — 试玩反馈：结局编号清理（v0.11.13）（Qoder 直接执行）
+
+- 执行角色 / 负责人：Qoder（产品负责人截图反馈：章节回顾「已见：E4」仍显示内部编号）。
+- 起始分支与基线提交：main @ `213b309`（v0.11.12，115/115）。
+- 变更：
+  - `src/components/screens/ChapterReview.tsx`：结局行改为按 `ENDINGS[id].name` 显示结局名称，如「已见：沉默的代价 / 责任的重量」，未知 id 回退原值。
+  - `src/components/screens/EndingGallery.tsx`：移除卡片上的 `gallery-card__id`（E1–E5 编号）；`src/styles/screens.css` 删除对应样式。
+  - 文档：TECHNICAL v0.11.13、本日志。
+- 验证：浏览器实测章节回顾无 `E\\d`、显示两个结局名；画廊卡片无编号标签、插画/名称/描述正常；`npm test` 115/115；`npm run build` 成功（JS `index-DsfJ-vOH.js` gzip 118.62 KB、CSS `index-DvhVVK0O.css` gzip 7.66 KB）。
+- 备注：本地 Vite 进程曾因模块缓存未失效继续供旧代码，重启后验证通过；数据层 `endingsSeen`/判定矩阵未动。
+- 提交：单条提交推 main（署名属主一次性参数）。
+
 ## 2026-11-30 — 界面试玩反馈：去 EV 编号 + 予安表情两张 + 画廊放大（v0.11.11）（Qoder 直接执行）
 
 - 执行角色 / 负责人：Qoder（产品负责人试玩截图反馈）。

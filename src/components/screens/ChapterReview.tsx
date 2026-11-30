@@ -1,6 +1,7 @@
 import { useGame } from '../../state/GameContext';
 import type { ChapterId } from '../../engine/types';
 import { CLUES } from '../../story/clues';
+import { ENDINGS } from '../../story/endings';
 import '../../styles/screens.css';
 
 interface ChapterReviewProps {
@@ -60,7 +61,9 @@ export function ChapterReview({ open, onClose }: ChapterReviewProps) {
           <div className="review-label">结局</div>
           <p className="review-empty">
             {state.meta.endingsSeen.length > 0
-              ? `已见：${state.meta.endingsSeen.join(' / ')}`
+              ? `已见：${state.meta.endingsSeen
+                  .map((id) => ENDINGS[id]?.name ?? id)
+                  .join(' / ')}`
               : '尚未抵达结局。'}
           </p>
         </div>

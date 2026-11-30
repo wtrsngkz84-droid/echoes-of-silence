@@ -52,7 +52,6 @@ function GalleryCard({ ending, unlocked, onOpen }: GalleryCardProps) {
           <span className="gallery-card__art-placeholder">{unlocked ? '—' : '？？？'}</span>
         )}
       </div>
-      <div className="gallery-card__id">{ending.id}</div>
       <div className="gallery-card__name">{unlocked ? ending.name : '？？？'}</div>
       <p className="gallery-card__desc">
         {unlocked ? ending.description : '尚未抵达的落点。'}
