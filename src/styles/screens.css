@@ -135,6 +135,13 @@
   .confirm-panel__title {
     font-size: 17px;
   }
+
+  .title-screen__logo {
+    font-size: clamp(28px, 12vw, 46px);
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    white-space: nowrap;
+  }
 }
 
 /* 章节选择 / 画廊 / 回顾（M2 P2） */

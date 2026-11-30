@@ -182,7 +182,7 @@ export function GameScreen() {
         <div className="game-topbar__title">
           <span>{CHAPTER_NAMES[run.chapter]}</span>
           {run.chapter === '3min' && (
-            <span className="game-topbar__badge">体验模式 · 独立存档</span>
+            <span className="game-topbar__badge">独立存档</span>
           )}
         </div>
         <div className="game-topbar__actions">

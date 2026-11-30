@@ -1,6 +1,6 @@
 # TECHNICAL — 《沉默的回声》技术架构说明
 
-> 维护人：开发 / 技术负责人。版本：v0.11.14。日期：2026-11-30。
+> 维护人：开发 / 技术负责人。版本：v0.11.15。日期：2026-11-30。
 > 本文件描述实际实现的架构、数据接口、状态变量、存档方案与验证方式。
 > 重大架构变更必须更新本文件并在 docs/QODER_DEV_LOG.md 留痕。
 > v0.2：对齐 P-014（GAMEPLAY_DESIGN §7.1 五结局判定矩阵 + v_* 数值变量 + EV 证据编号）。
@@ -31,6 +31,7 @@
 > v0.11.12：EV 编号收尾——章节回顾证据图鉴去掉 `EV-xx` 前缀；C1-087 / C1-105 旁白按产品定稿改写（去掉 EV 编号与未实现的图标演出说明），STORY_SCRIPT 同步。
 > v0.11.13：结局编号清理——章节回顾「结局」改为显示结局名称（如「已见：沉默的代价 / 责任的重量」），结局画廊卡片不再显示 E1–E5 编号。
 > v0.11.14：试玩评审修复——打字演出看过后可点击跳过（`eos.typing.seen.<nodeId>`）；标题「继续游戏」无存档时给出 tooltip；C3-006 六个价签改功能性文案；C2-081-O3 hint 修正；3min 顶栏加「体验模式 · 独立存档」角标。
+> v0.11.15：移动端收尾——390px 标题改用横向量并收紧字距（单行不折行）；3min 角标文案收敛为「独立存档」；C3-006 两处移动端小瑕疵记录待排期（未修）。
 
 ## 1. 技术栈与运行方式
 
@@ -299,6 +300,8 @@ interface NodeVariant {
 - **EV 编号收尾（v0.11.12，2026-11-30）**：章节回顾「证据图鉴」只显示证据名称；C1-087 旁白改为「往下滚……像一道撕开的断口」，C1-105 删除未实现的「证据物图标浮起」演出括号（保留叙述与「小满：……」两行）。玩家可见文本不再出现 `EV-xx`；数据层 `factRefs/clueId/clues` 保留。
 - **结局编号清理（v0.11.13，2026-11-30）**：章节回顾「结局」由 `endingsSeen.join(' / ')` 改为按 `ENDINGS[id].name` 显示结局名称（未知回退原 id）；结局画廊卡片移除 `gallery-card__id`（E1–E5 编号），仅保留插画、名称与描述。数据层 `endingsSeen` 仍存 E 编号。
 - **试玩评审修复（v0.11.14，2026-11-30）**：typing 节点首遍强制完整演出，完成后写 `localStorage['eos.typing.seen.<nodeId>']='1'`（不入存档 schema）；再次进入同一节点提示「点击跳过」，点击/空格/回车直接跳到 `final` 并触发 `onDone`，刷新后权限仍在。标题「继续游戏」无存档时用 `<span title>` 解释（结局后 / 无存档两种文案），有存档正常可点。C3-006 六个选项价签改为功能性代价（O6 新增价签）；C2-081-O3 hint 改为「班里现在都怎么说」。`run.chapter === '3min'` 顶栏新增「体验模式 · 独立存档」角标，正式章节不显示。
+- **移动端收尾（v0.11.15，2026-11-30）**：≤560px 下 `.title-screen__logo` 改用 `clamp(28px, 12vw, 46px)` + `0.24em` 字距 + `white-space: nowrap`，390×844 标题单行（296.23px）、无横向滚动；768/1440 保持原样（56px / 421px 单行）。3min 顶栏角标文案收敛为「独立存档」（与标题「3 分钟体验」去重）。
+- **已知移动端小瑕疵（v0.11.15 记录，未修）**：C3-006 在 390px 下场景大标题折行后，首行末尾悬挂「·」（逐字符行盒：`12/8–12/11 · ` / `行动窗口`）；6 个选项的列表首屏只露出第 6 项约 15px（clientHeight 405 / scrollHeight 463），且列表底部没有渐隐/滚动提示。
 - **待实现**：群聊玩家发言深度（PRD-TBD-02）、像素字库、证据物小图（ASSET_LIST §11 P2）、分享卡（OG 图）与 meta、C3-009 的专用尾声数据节点（当前出口由标题/结局屏承担）。
 - **引擎设计已预留**：`settlement` 节点类型（章末结算）、`clues` 条件、meta 图鉴、`variants` 条件文本、`price` 价格标签、`deletedMessages` 存档字段。
 
@@ -336,3 +339,4 @@ interface NodeVariant {
 - 2026-11-30 v0.11.10：结局画廊图文卡片。`EndingGallery` 每张卡片顶部新增 `.gallery-card__art` 插画位（16:9、`object-fit: cover`、`image-rendering: pixelated`），已解锁卡按结局 id 加载同名 `public/assets/endings/e{id}.png`（复用 V0.4.1 重制的 5 张 800×450 插画，不改文件名、不改资产）；未解锁卡不加载图片，显示虚线占位「？？？」与既有「尚未抵达的落点。」；图片加载失败回退占位。`screens.css` 新增插画/占位样式，桌面两列、≤560px 单列，`.meta-panel` 保持内部滚动。`EndingScreen`、`ENDINGS` 文案/判定、存档结构未改。浏览器验证（无头 Chrome + CDP，meta 注入）：5/5 解锁时五张图全部加载且 `naturalWidth×Height = 800×450`、src 依次为 e1–e5，E1–E5 名称/描述正确；2/5 解锁（E1/E5）时其余 3 张为占位且不发图片请求；结局屏「结局画廊」入口同样正常（进入结局自动补记 E2 后显示 2/5）；390×844 单列、无横向滚动、面板内部滚动（737/1663）。测试 115/115 不变；build 成功（JS `index-C8GbkBW1.js` gzip 118.42 KB、CSS `index-we2z9hQy.css` gzip 7.55 KB、HTML 0.47 KB）。
 - 2026-11-29 v0.11.8：修复 C2-003「晓芸电话 · 11/27 20:50」有 3 个选项时通话面板压住选项。根因：`.game-bottom--choices` 只重置了 `.dialogue-box / .phone-chat / .choice-list` 的绝对定位，漏掉 `.phone-call`（仍 `position:absolute; bottom:18%`，移动端 8%）。修复：把 `.phone-call` 加入静态定位重置组（`position:static; left/right/bottom:auto; transform:none`）；桌面新增 `.game-bottom--choices > .phone-call`（`width:min(420px,84%)`、flex column、`max-height:40vh`）与 `__body`（`flex:1 1 auto; min-height:0; max-height:32vh`），≤900px 竖屏同样处理（宽度沿用该块 92% / `max-width:420px`）。仅改 `src/styles/game.css`；`PhoneCall.tsx`、文案、逻辑、音频/BGM、引擎、存档均未动；无选项电话节点保持原绝对定位（当前剧本仅 C2-003 一个 call 节点且带选项）。测试 115/115 不变；build 成功（JS `index-D3czovDw.js` gzip 118.30 KB、CSS `index-BuWGdRYc.css` gzip 7.50 KB、HTML 0.47 KB）。无头 Chrome + CDP：1440×900 call bottom 577.6 / choice-list top 589.6（gap 12px，不重叠），3 个选项完整可见且 O1/O2/O3 分别进入 C2-031/032/033 并写入 `v_zy_compound` 0/1/2；390×844 call bottom 636.7 / list top 646.7（gap 10px），电话面板 358.8px（92%）、无横向滚动；运行时加长字幕后字幕区 `clientHeight 265 / scrollHeight 640`、内部滚动生效且选项未被挤压、call 高度维持 40vh 上限。
 - 2026-11-30 v0.11.14：试玩评审修复（范围 1–5）。① typing：首遍强制完整演出（点击无效），完成后由 `GameScreen` 写 `localStorage['eos.typing.seen.<nodeId>']='1'`（不写入存档 schema）；再次进入同一节点 `skippable=true`，提示「点击跳过」，点击/空格/回车通过 `skipSignal` 让 `TypingDelete` 直接 `setPhase('final')` 并触发 `onDone`（刷新后仍有效）。② `TitleScreen`「继续游戏」无存档时以 `<span title>` 包裹禁用按钮：`firstRunCompleted` →「结局后没有进行中的存档」，否则「还没有进行中的存档」；有存档时正常可点、无 tooltip。③ `C3-006` 六个价签改为功能性代价（O6 新增「行动窗口关闭；等于不行动」）。④ `C2-081-O3` hint 改为「班里现在都怎么说」。⑤ `GameScreen` 顶栏在 `run.chapter==='3min'` 时增加「体验模式 · 独立存档」角标（`game.css` 新增 `.game-topbar__badge`，≤560px 缩字号）。新增 `typingSeen.ts` 纯标记模块与 3 项单测（118/118）；build 成功（JS `index-DQqdUell.js` gzip 118.93 KB、CSS `index-H-eDG0br.css` gzip 7.72 KB、HTML 0.47 KB）。无头 Chrome + CDP：C1-063 首遍连点无效、约 4.6s 完整演出后写入 seen；刷新重进提示「点击跳过」，点击立即定格（final 为空）并可推进到 C1-064；标题三种状态 tooltip 与可用性正确；C3-006 六条价签逐条匹配，390 列表内部滚动（405/463）无横向溢出；C2-081-O3 hint 正确；3min 角标在 1440/768/390 均显示且不与「线索 / 菜单」重叠、无横向溢出，正式章节无角标。注：当前剧本 3min 路径无 typing 节点，跳过机制按 nodeId 通用。
+- 2026-11-30 v0.11.15：移动端收尾。① `screens.css` 的 ≤560px 断点新增 `.title-screen__logo` 覆盖：`font-size: clamp(28px, 12vw, 46px)`、`letter-spacing` / `text-indent: 0.24em`、`white-space: nowrap`；390×844 实测 46px / 11.04px 字距、单行（Range 1 行，宽 296.23px）且无横向滚动；768×1024 / 1440×900 仍为 56px / 23.52px、421px 单行，无回归。② `GameScreen` 的 3min 顶栏角标由「体验模式 · 独立存档」收敛为「独立存档」（标题已含「3 分钟体验」）。③ 顺手记录未修：C3-006 在 390px 下场景标题折行后首行末尾悬挂「·」（逐字符行盒 `12/8–12/11 · ` / `行动窗口`）；选项列表 clientHeight 405 / scrollHeight 463，第 6 项首屏仅露出约 15px 且无渐隐提示。测试 118/118；build 成功（JS `index-DZ_-Cynj.js` gzip 118.92 KB、CSS `index-BJxNQQy5.css` gzip 7.74 KB、HTML 0.47 KB）。
